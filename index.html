@@ -273,12 +273,11 @@ function renderDrawer(){
 
 function renderNear(){
   const c = me || {lat:map.getCenter().lat, lng:map.getCenter().lng};
-  const list = visible().map(p => ({p, d:dist(c,p)})).sort((a,b)=> me ? a.d-b.d : nums.get(a.p.id)-nums.get(b.p.id));
+  const list = visible().map(p => ({p, d:dist(c,p)})).sort((a,b)=> nums.get(a.p.id)-nums.get(b.p.id));
   const sel = BLOGGERS.filter(b=>selected.has(b.id));
   $("#nearTitle").textContent = !sel.length ? "Nessun blogger" : sel.length===1 ? sel[0].name : sel.length===2 ? `${sel[0].name} e ${sel[1].name}` : `${sel.length} blogger`;
-  const near = [...list].sort((a,b)=>a.d-b.d)[0];
-  $("#nearSub").textContent = !selected.size ? "Scegli un food blogger per iniziare" : !list.length ? "Nessun posto con questi filtri" : me ? `${posti(list.length)} · vicino a te: ${near.p.name}, ${fmt(near.d)}` : posti(list.length);
-  $("#nearList").innerHTML = list.map(({p,d}) => `<button class="item" data-p="${p.id}"><span class="num">${nums.get(p.id)}</span><span class="t"><b>${esc(p.name)}</b><small>${esc(CATS[p.category]?.l||p.category)} · ${esc(p.address)}${selected.size>1?" · "+esc(B[p.blogger]?.name):""}</small></span>${me?`<span class="km">${fmt(d)}</span>`:""}</button>`).join("");
+  $("#nearSub").textContent = !selected.size ? "Scegli un food blogger per iniziare" : !list.length ? "Nessun posto con questi filtri" : posti(list.length);
+  $("#nearList").innerHTML = list.map(({p,d}) => `<button class="item" data-p="${p.id}"><span class="num">${nums.get(p.id)}</span><span class="t"><b>${esc(p.name)}</b><small>${esc(CATS[p.category]?.l||p.category)} · ${esc(p.address)}${selected.size>1?" · "+esc(B[p.blogger]?.name):""}</small></span></button>`).join("");
 }
 
 function openCard(p){
