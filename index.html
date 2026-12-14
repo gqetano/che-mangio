@@ -57,12 +57,15 @@ a{color:inherit}
 /* pannello blogger */
 .scrim{position:fixed;inset:0;background:rgba(17,17,17,.3);z-index:20;opacity:0;pointer-events:none;transition:opacity .2s}
 .scrim.open{opacity:1;pointer-events:auto}
-.drawer{position:fixed;top:var(--gap);bottom:var(--gap);left:var(--gap);width:min(400px,calc(100vw - 2*var(--gap)));z-index:21;transform:translateX(-110%);transition:transform .25s ease;display:flex;flex-direction:column;gap:var(--gap);padding-top:var(--sat)}
+.drawer{position:fixed;top:calc(var(--gap) + var(--sat));bottom:calc(var(--gap) + var(--sab));left:var(--gap);width:min(400px,calc(100vw - 2*var(--gap)));z-index:21;transform:translateX(-110%);transition:transform .25s ease;display:flex;flex-direction:column;gap:var(--gap)}
 .drawer.open{transform:none}
-.drawer header{padding:18px;background:var(--pink)}
+.drawer header{padding:18px 60px 18px 18px;background:var(--pink);position:relative}
+.drawer .x{position:absolute;right:8px;top:8px;width:44px;height:44px;display:grid;place-items:center;background:var(--ink);color:#fff}
+.done{flex:none;height:56px;background:var(--ink);color:#fff;font-size:20px;font-stretch:72%;font-weight:800;text-transform:uppercase;display:flex;align-items:center;justify-content:center;gap:10px}
+.done:disabled{background:#8a8a88;cursor:default}
 .drawer h2{margin:0 0 8px;font-size:34px;font-stretch:72%;font-weight:800;text-transform:uppercase;line-height:.95}
 .drawer p{margin:0;font-size:14px}
-.drawer .body{background:var(--paper);flex:1;display:flex;flex-direction:column;overflow:hidden;padding-bottom:var(--sab)}
+.drawer .body{background:var(--paper);flex:1;display:flex;flex-direction:column;overflow:hidden}
 .search{margin:12px;position:relative}
 .search input{width:100%;height:46px;border:2px solid var(--ink);border-radius:0;background:#fff;padding:0 14px 0 40px;font:inherit;font-size:16px}
 .search svg{position:absolute;left:13px;top:14px}
@@ -165,9 +168,10 @@ a{color:inherit}
 
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer" aria-label="Food blogger">
-  <header><h2>Seleziona il tuo food blogger</h2><p>Scegli uno o più blogger: sulla mappa compaiono i posti che hanno provato.</p></header>
+  <header><button class="x" id="closeDrawer" aria-label="Chiudi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2>Seleziona il tuo food blogger</h2><p>Scegli uno o più blogger: sulla mappa compaiono i posti che hanno provato.</p></header>
   <div class="body"><label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Cerca un blogger o una città" autocomplete="off"></label>
   <div class="blist" id="blist"></div></div>
+  <button class="done" id="done"></button>
 </aside>
 <div class="toast" id="toast"></div>
 
@@ -248,6 +252,9 @@ function renderTop(){
 }
 
 function renderDrawer(){
+  const n = visible().length, done = $("#done");
+  done.disabled = !selected.size;
+  done.innerHTML = selected.size ? `Vedi la mappa · ${posti(n)} <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14m-6-6l6 6-6 6"/></svg>` : "Scegli almeno un blogger";
   const q = $("#q").value.trim().toLowerCase();
   const list = BLOGGERS.filter(b => !q || [b.name,b.handle,b.city].join(" ").toLowerCase().includes(q));
   $("#blist").innerHTML = list.length ? list.map(b => {
@@ -302,7 +309,9 @@ function fitVisible(){
 }
 
 /* ---------- events ---------- */
-const drawer = open => { $("#drawer").classList.toggle("open",open); $("#scrim").classList.toggle("open",open); if(open) setTimeout(()=>$("#q").focus(),250); };
+const drawer = open => { $("#drawer").classList.toggle("open",open); $("#scrim").classList.toggle("open",open); if(open && wide()) setTimeout(()=>$("#q").focus(),250); };
+$("#closeDrawer").addEventListener("click", () => drawer(false));
+$("#done").addEventListener("click", () => drawer(false));
 $("#openDrawer").addEventListener("click", () => drawer(true));
 $("#scrim").addEventListener("click", () => drawer(false));
 document.addEventListener("keydown", e => { if (e.key==="Escape") { drawer(false); closeCard(); } });
