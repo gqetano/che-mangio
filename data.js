@@ -18,7 +18,7 @@
 window.BLOGGERS = [
   {
     id: "tomas",
-    name: "Tomas",
+    name: "Tomas Hill",
     handle: "@tomassshill",
     city: "Roma",
     instagram: "https://www.instagram.com/tomassshill/",

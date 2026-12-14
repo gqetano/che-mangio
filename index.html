@@ -154,7 +154,7 @@ a{color:inherit}
 
 <section class="sheet glass" id="sheet">
   <button class="hd" id="sheetToggle" aria-expanded="false">
-    <span><b id="nearTitle">I posti</b><small id="nearSub"></small></span>
+    <span><b id="nearTitle">Che mangio?</b><small id="nearSub"></small></span>
     <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 15l6-6 6 6"/></svg>
   </button>
   <div class="filters" id="filters">
@@ -266,9 +266,10 @@ function renderDrawer(){
 function renderNear(){
   const c = me || {lat:map.getCenter().lat, lng:map.getCenter().lng};
   const list = visible().map(p => ({p, d:dist(c,p)})).sort((a,b)=> me ? a.d-b.d : nums.get(a.p.id)-nums.get(b.p.id));
-  $("#nearTitle").textContent = me ? "Vicino a te" : posti(list.length);
+  const sel = BLOGGERS.filter(b=>selected.has(b.id));
+  $("#nearTitle").textContent = !sel.length ? "Nessun blogger" : sel.length===1 ? sel[0].name : sel.length===2 ? `${sel[0].name} e ${sel[1].name}` : `${sel.length} blogger`;
   const near = [...list].sort((a,b)=>a.d-b.d)[0];
-  $("#nearSub").textContent = list.length ? (me ? `Il più vicino: ${near.p.name}, ${fmt(near.d)}` : `Al centro della mappa: ${near.p.name}`) : (selected.size ? "Nessun posto in questa categoria" : "Scegli un food blogger per iniziare");
+  $("#nearSub").textContent = !selected.size ? "Scegli un food blogger per iniziare" : !list.length ? "Nessun posto con questi filtri" : me ? `${posti(list.length)} · vicino a te: ${near.p.name}, ${fmt(near.d)}` : posti(list.length);
   $("#nearList").innerHTML = list.map(({p,d}) => `<button class="item" data-p="${p.id}"><span class="num">${nums.get(p.id)}</span><span class="t"><b>${esc(p.name)}</b><small>${esc(CATS[p.category]?.l||p.category)} · ${esc(p.address)}${selected.size>1?" · "+esc(B[p.blogger]?.name):""}</small></span>${me?`<span class="km">${fmt(d)}</span>`:""}</button>`).join("");
 }
 
