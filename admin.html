@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aggiungi locali · Che mangio?</title>
+<link rel="stylesheet" href="vendor/maplibre-gl.css">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:16px/1.45 Outfit,system-ui,-apple-system,"Segoe UI",sans-serif;color:#1d1a17;background:#fffdf9;display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);height:100vh}
+aside{overflow-y:auto;padding:20px;border-right:1px solid #ebe4da}
+h1{font-size:22px;margin:0 0 4px}
+p.h{color:#6f675f;font-size:14px;margin:0 0 16px}
+label{display:block;font-size:13px;font-weight:600;margin:12px 0 4px}
+input,select,textarea{width:100%;height:42px;border:1px solid #ddd3c6;border-radius:10px;padding:0 10px;font:inherit;font-size:16px;background:#fff}
+textarea{height:170px;padding:10px;font:13px/1.4 ui-monospace,Menlo,monospace}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{height:44px;border:0;border-radius:10px;background:#1d1a17;color:#fff;font:inherit;font-weight:600;padding:0 16px;cursor:pointer;margin-top:12px}
+button.sec{background:#f3eee6;color:#1d1a17}
+.res{margin-top:6px;border:1px solid #ebe4da;border-radius:10px;overflow:hidden}
+.res button{display:block;width:100%;margin:0;border-radius:0;height:auto;min-height:40px;padding:8px 10px;text-align:left;background:#fff;color:#1d1a17;font-weight:400;font-size:14px;border-bottom:1px solid #f0e9df}
+.coords{font-size:13px;color:#6f675f;margin-top:8px}
+.check{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:14px}.check input{width:auto;height:auto}
+#map{height:100vh}
+.ok{color:#1f7a3a;font-size:13px;margin-left:8px}
+@media(max-width:800px){body{grid-template-columns:1fr;grid-template-rows:auto 45vh;height:auto}#map{height:45vh}}
+</style>
+</head>
+<body>
+<aside>
+  <h1>Aggiungi un locale</h1>
+  <p class="h">Cerca l'indirizzo (o clicca sulla mappa), compila, premi “Aggiungi”. Alla fine copia il testo in fondo dentro <b>data.js</b>, nella lista PLACES.</p>
+
+  <label for="search">Cerca indirizzo o nome del locale</label>
+  <input id="search" placeholder="es. Via della Meloria 43, Roma">
+  <div class="res" id="res" hidden></div>
+  <label for="gm">…oppure incolla un link di Google Maps</label>
+  <input id="gm" placeholder="https://www.google.com/maps/place/…/@41.90,12.44,17z">
+  <div class="coords" id="coords">Nessuna posizione scelta</div>
+
+  <label for="blogger">Blogger</label><select id="blogger"></select>
+  <label for="name">Nome del locale</label><input id="name">
+  <div class="row">
+    <div><label for="category">Categoria</label><select id="category">
+      <option value="colazione">Colazione</option><option value="caffe">Caffè</option><option value="pranzo">Pranzo</option><option value="cena">Cena</option><option value="aperitivo">Aperitivo</option><option value="street-food">Street food</option><option value="gelato">Gelato</option><option value="dolci">Dolci</option></select></div>
+    <div><label for="year">Anno del video</label><input id="year" inputmode="numeric" value="2025"></div>
+  </div>
+  <label for="address">Indirizzo (come lo vuoi mostrare)</label><input id="address">
+  <label for="video">Link al video (Instagram/TikTok)</label><input id="video" placeholder="https://www.instagram.com/reel/…">
+  <label class="check"><input type="checkbox" id="adv"> Era una collaborazione / ADV</label>
+  <button id="add">Aggiungi alla lista</button>
+
+  <label for="out">Righe da incollare in data.js <span class="ok" id="ok"></span></label>
+  <textarea id="out" readonly></textarea>
+  <button class="sec" id="copy">Copia tutto</button>
+</aside>
+<div id="map"></div>
+<script src="data.js"></script>
+<script src="basemap.js"></script>
+<script src="mapstyle.js"></script>
+<script src="vendor/maplibre-gl.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+let pos = null, mk = null, lines = [];
+$("#blogger").innerHTML = BLOGGERS.map(b => `<option value="${b.id}">${b.name} (${b.handle})</option>`).join("");
+const map = new maplibregl.Map({container:"map", style:makeMapStyle(), center:[12.4787,41.8976], zoom:13});
+for (const p of PLACES) { const d=document.createElement("div"); d.style.cssText=`width:10px;height:10px;border-radius:50%;background:${(BLOGGERS.find(b=>b.id===p.blogger)||{}).color||"#888"};border:2px solid #fff;opacity:.7`; d.title=p.name; new maplibregl.Marker({element:d}).setLngLat([p.lng,p.lat]).addTo(map); }
+function setPos(lat,lng,fly){
+  pos = {lat:+lat.toFixed(5), lng:+lng.toFixed(5)};
+  if (!mk) mk = new maplibregl.Marker({color:"#E4572E", draggable:true}).on("dragend",()=>{const l=mk.getLngLat(); setPos(l.lat,l.lng)});
+  mk.setLngLat([pos.lng,pos.lat]).addTo(map);
+  if (fly) map.flyTo({center:[pos.lng,pos.lat], zoom:16});
+  $("#coords").textContent = `Posizione: ${pos.lat}, ${pos.lng} (puoi trascinare il segnaposto)`;
+}
+map.on("click", e => setPos(e.lngLat.lat, e.lngLat.lng));
+let t;
+$("#search").addEventListener("input", e => {
+  clearTimeout(t); const q=e.target.value.trim(); if (q.length<4) { $("#res").hidden=true; return; }
+  t = setTimeout(async () => {
+    try {
+      const r = await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=5&countrycodes=it&q="+encodeURIComponent(q));
+      const js = await r.json();
+      $("#res").innerHTML = js.length ? "" : "<button disabled>Nessun risultato</button>";
+      js.forEach(x => { const b=document.createElement("button"); b.textContent=x.display_name; b.onclick=()=>{
+        setPos(+x.lat,+x.lon,true); $("#res").hidden=true;
+        if (!$("#name").value && x.name) $("#name").value=x.name;
+        const a=x.display_name.split(",").slice(0,2).join(",").trim(); if(!$("#address").value) $("#address").value=a;
+      }; $("#res").appendChild(b); });
+      $("#res").hidden=false;
+    } catch { $("#res").innerHTML="<button disabled>Ricerca non disponibile: clicca sulla mappa</button>"; $("#res").hidden=false; }
+  }, 450);
+});
+$("#gm").addEventListener("input", e => {
+  const v=e.target.value, m = v.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/) || v.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/) || v.match(/q=(-?\d+\.\d+),(-?\d+\.\d+)/);
+  if (m) setPos(+m[1], +m[2], true);
+  const n = v.match(/\/place\/([^/@]+)/); if (n && !$("#name").value) $("#name").value = decodeURIComponent(n[1].replace(/\+/g," "));
+});
+$("#add").addEventListener("click", () => {
+  if (!pos) return alertBox("Scegli prima la posizione");
+  if (!$("#name").value.trim()) return alertBox("Manca il nome del locale");
+  const o = {blogger:$("#blogger").value, name:$("#name").value.trim(), category:$("#category").value, address:$("#address").value.trim(), lat:pos.lat, lng:pos.lng, video:$("#video").value.trim(), year:+$("#year").value||undefined};
+  if ($("#adv").checked) o.adv = true;
+  lines.push("  " + JSON.stringify(o).replace(/"(\w+)":/g,"$1: ").replace(/,(?=\w+: )/g,", ") + ",");
+  $("#out").value = lines.join("\n");
+  ["name","address","video","search","gm"].forEach(id=>$("#"+id).value=""); $("#adv").checked=false;
+  alertBox("Aggiunto ✓");
+});
+function alertBox(t){ $("#ok").textContent=t; setTimeout(()=>$("#ok").textContent="",2500); }
+$("#copy").addEventListener("click", async () => { try { await navigator.clipboard.writeText($("#out").value); alertBox("Copiato"); } catch { $("#out").select(); alertBox("Seleziona e copia con Ctrl/Cmd+C"); } });
+}
+</script>
+</body>
+</html>

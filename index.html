@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#e4e4e2">
+<title>Che mangio? Mappe dei food blogger</title>
+<meta name="claude:search" content="Mappa interattiva dei locali consigliati dai food blogger a Roma. Si sceglie il blogger, si filtra per categoria e si vede la lista numerata dei posti, con la scheda di ogni locale e il link al video. Stile minimal: mappa grigia con strade bianche, pin numerati neri e blocchi di colore rosa, azzurro, arancio e verde.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="vendor/maplibre-gl.css">
+<style>
+:root{color-scheme:light;--ink:#111;--paper:#fff;--grey:#e4e4e2;--muted:#555;--pink:#f5a3cc;--blue:#7cc5ef;--orange:#f0683a;--green:#2e6a42;--gap:8px;
+  --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--grey);color:var(--ink);font:16px/1.4 Archivo,system-ui,-apple-system,"Segoe UI",sans-serif}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+a{color:inherit}
+.cond{font-stretch:72%;font-weight:800;text-transform:uppercase;letter-spacing:.01em;line-height:.95}
+#map{position:fixed;inset:0}
+.glass{background:var(--paper)}
+
+/* top bar: blocchi separati */
+.top{position:fixed;left:var(--gap);right:var(--gap);top:calc(var(--gap) + var(--sat));display:flex;gap:var(--gap);align-items:stretch;z-index:5}
+.brand{display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 14px 8px 8px;flex:1 1 auto;max-width:460px;text-align:left;background:var(--blue)!important}
+.brand .logo{width:44px;height:44px;border-radius:50%;background:var(--ink);display:grid;place-items:center;flex:none}
+.brand b{display:block;font-size:28px;font-stretch:72%;font-weight:800;text-transform:uppercase;line-height:.95}
+.brand small{display:block;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
+.round{width:60px;min-height:60px;display:grid;place-items:center;flex:none;background:var(--ink)!important;color:#fff}
+.round.on{background:var(--orange)!important;color:var(--ink)}
+.stack{display:flex;margin-left:auto}
+.av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:13px;border:2px solid var(--ink);flex:none}
+.stack .av+.av{margin-left:-10px}
+
+/* categorie */
+.chips{position:fixed;left:0;right:0;top:calc(76px + var(--sat));display:flex;gap:6px;overflow-x:auto;padding:0 var(--gap) 6px;z-index:4;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;height:36px;padding:0 12px;font-size:14px;font-weight:700;display:flex;align-items:center;gap:6px;white-space:nowrap;background:var(--paper)}
+.chip.on{background:var(--green);color:#fff}
+
+/* pannello blogger */
+.scrim{position:fixed;inset:0;background:rgba(17,17,17,.3);z-index:20;opacity:0;pointer-events:none;transition:opacity .2s}
+.scrim.open{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:var(--gap);bottom:var(--gap);left:var(--gap);width:min(400px,calc(100vw - 2*var(--gap)));z-index:21;transform:translateX(-110%);transition:transform .25s ease;display:flex;flex-direction:column;gap:var(--gap);padding-top:var(--sat)}
+.drawer.open{transform:none}
+.drawer header{padding:18px;background:var(--pink)}
+.drawer h2{margin:0 0 8px;font-size:34px;font-stretch:72%;font-weight:800;text-transform:uppercase;line-height:.95}
+.drawer p{margin:0;font-size:14px}
+.drawer .body{background:var(--paper);flex:1;display:flex;flex-direction:column;overflow:hidden;padding-bottom:var(--sab)}
+.search{margin:12px;position:relative}
+.search input{width:100%;height:46px;border:2px solid var(--ink);border-radius:0;background:#fff;padding:0 14px 0 40px;font:inherit;font-size:16px}
+.search svg{position:absolute;left:13px;top:14px}
+.blist{overflow-y:auto;flex:1;padding:0 12px 16px}
+.brow{display:flex;align-items:center;gap:12px;width:100%;padding:12px 4px;text-align:left;border-top:1px solid var(--grey)}
+.brow:hover{background:#f4f4f2}
+.brow .av{width:44px;height:44px;font-size:17px}
+.brow .t{flex:1}
+.brow b{display:block;font-size:20px;font-stretch:72%;font-weight:800;text-transform:uppercase}
+.brow small{display:block;color:var(--muted);font-size:13px}
+.tick{width:28px;height:28px;border:2px solid var(--ink);display:grid;place-items:center;flex:none;color:transparent}
+.brow.on .tick{background:var(--ink);color:#fff}
+.empty{color:var(--muted);padding:12px 4px;font-size:14px}
+
+/* legenda numerata (vicino a...) */
+.sheet{position:fixed;left:var(--gap);right:var(--gap);bottom:calc(var(--gap) + var(--sab));z-index:6;max-width:460px;overflow:hidden;background:var(--orange)!important;display:flex;flex-direction:column}
+.sheet .hd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;width:100%;text-align:left}
+.sheet .hd b{display:block;font-size:24px;font-stretch:72%;font-weight:800;text-transform:uppercase;line-height:1}
+.sheet .hd small{font-size:13px;display:block;margin-top:2px}
+.sheet .list{max-height:0;overflow-y:auto;transition:max-height .25s;display:grid;grid-template-columns:minmax(0,1fr);padding:0 6px}
+.sheet.open .list{max-height:44vh;padding-bottom:8px}
+.sheet .chev{transition:transform .2s;flex:none}
+.sheet.open .chev{transform:rotate(180deg)}
+.item{display:flex;gap:10px;align-items:flex-start;width:100%;padding:7px 8px;text-align:left}
+.item:hover{background:rgba(255,255,255,.25)}
+.num{width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;flex:none;font-variant-numeric:tabular-nums}
+.item .t{flex:1}
+.item b{display:block;font-weight:800;font-size:15px;line-height:1.15}
+.item small{font-size:12.5px;display:block}
+.item .km{font-variant-numeric:tabular-nums;font-size:13px;font-weight:700;white-space:nowrap;padding-top:4px}
+
+/* scheda locale */
+.card{visibility:hidden;position:fixed;left:var(--gap);right:var(--gap);bottom:calc(var(--gap) + var(--sab));z-index:8;max-width:460px;transform:translateY(130%);transition:transform .25s ease,visibility .25s;display:flex;flex-direction:column;gap:var(--gap)}
+.card.open{transform:none;visibility:visible}
+.card .head{background:var(--green);color:#fff;padding:16px 16px 14px;position:relative}
+.card .info{background:var(--paper);padding:14px 16px 16px}
+.card .x{position:absolute;right:8px;top:8px;width:40px;height:40px;display:grid;place-items:center;background:#fff;color:var(--ink)}
+.card .cat{font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px}
+.card .cat .num{background:#fff;color:var(--ink)}
+.card h3{margin:8px 44px 4px 0;font-size:34px;font-stretch:72%;font-weight:800;text-transform:uppercase;line-height:.95;text-wrap:balance}
+.card .addr{font-size:14px;margin:0;opacity:.9}
+.who{display:flex;align-items:center;gap:8px;font-size:14px;margin-bottom:10px}
+.who .av{width:26px;height:26px;font-size:12px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.tags:empty{display:none}
+.tag{font-size:12px;font-weight:700;padding:3px 8px;background:var(--grey)}
+.tag.adv{background:var(--blue)}
+.tag.sample{background:var(--pink)}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap)}
+.btn{height:48px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700;text-decoration:none;font-size:15px;background:var(--grey)}
+.btn.dark{background:var(--ink);color:#fff}
+
+/* pin numerati */
+.pin{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:#fff;font:700 12px/1 Archivo,system-ui,sans-serif;font-variant-numeric:tabular-nums;border:2px solid var(--ring,#fff);cursor:pointer;transition:transform .15s,background .15s}
+.pin:hover,.pin.sel{transform:scale(1.3)}
+.pin.sel{background:var(--orange);color:var(--ink)}
+.me{width:18px;height:18px;border-radius:50%;background:#1e88e5;border:3px solid #fff;box-shadow:0 0 0 8px rgba(30,136,229,.25)}
+.toast{position:fixed;left:50%;top:calc(130px + var(--sat));transform:translateX(-50%);z-index:30;background:var(--ink);color:#fff;padding:10px 16px;font-size:14px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+.maplibregl-ctrl-bottom-right{bottom:calc(var(--sab))}
+.maplibregl-ctrl-attrib{font-size:10px}
+@media(min-width:760px){
+  :root{--gap:12px}
+  .top{right:auto;width:460px}
+  .sheet{left:auto;right:var(--gap);top:calc(var(--gap) + var(--sat));bottom:calc(var(--gap) + var(--sab));width:380px;max-width:none}
+  .sheet .list,.sheet.open .list{max-height:none;flex:1;padding-bottom:8px}
+  .sheet .hd{pointer-events:none}.sheet .chev{display:none}
+  .card{left:var(--gap);right:auto;width:420px}
+}
+@media(min-width:1100px){.sheet{width:520px}.sheet .list{grid-template-columns:repeat(2,minmax(0,1fr));align-content:start}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="map" aria-label="Mappa"></div>
+
+<div class="top">
+  <button class="brand glass" id="openDrawer" aria-label="Seleziona il tuo food blogger">
+    <span class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><path d="M10 7v4m2-4v4m2-4v4m-2 0v4"/></svg></span>
+    <span style="flex:1;min-width:0"><b>Che mangio?</b><small id="subtitle">Seleziona il tuo food blogger</small></span>
+    <span class="stack" id="stack"></span>
+  </button>
+  <button class="round glass" id="locate" aria-label="Vicino a me"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg></button>
+</div>
+
+<nav class="chips" id="chips" aria-label="Categorie"></nav>
+
+<section class="sheet glass" id="sheet">
+  <button class="hd" id="sheetToggle" aria-expanded="false">
+    <span><b id="nearTitle">I posti</b><small id="nearSub"></small></span>
+    <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 15l6-6 6 6"/></svg>
+  </button>
+  <div class="list" id="nearList"></div>
+</section>
+
+<article class="card" id="card" aria-live="polite"></article>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Food blogger">
+  <header><h2>Seleziona il tuo food blogger</h2><p>Scegli uno o più blogger: sulla mappa compaiono i posti che hanno provato.</p></header>
+  <div class="body"><label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Cerca un blogger o una città" autocomplete="off"></label>
+  <div class="blist" id="blist"></div></div>
+</aside>
+<div class="toast" id="toast"></div>
+
+<script src="data.js"></script>
+<script src="basemap.js"></script>
+<script src="mapstyle.js"></script>
+<script src="vendor/maplibre-gl.js"></script>
+<script>
+{
+const CATS = {
+  colazione:{l:"Colazione",i:'<path d="M4 10h13v4a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6z"/><path d="M17 11h1.5a2.5 2.5 0 0 1 0 5H17"/>'},
+  caffe:{l:"Caffè",i:'<path d="M5 9h12v5a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5z"/><path d="M17 10h1.5a2 2 0 0 1 0 4H17M9 3v3m3-3v3"/>'},
+  pranzo:{l:"Pranzo",i:'<path d="M7 3v8m-2-8v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 2-2 6 0 8v10"/>'},
+  cena:{l:"Cena",i:'<path d="M8 3h8l-1 7a3 3 0 0 1-6 0zM12 13v7m-3 0h6"/>'},
+  aperitivo:{l:"Aperitivo",i:'<path d="M5 4h14l-7 8zM12 12v8m-4 0h8"/>'},
+  "street-food":{l:"Street food",i:'<path d="M4 8l8 12 8-12a12 12 0 0 0-16 0z"/><circle cx="10" cy="10" r="1"/><circle cx="14" cy="12" r="1"/>'},
+  gelato:{l:"Gelato",i:'<path d="M8 11l4 10 4-10"/><circle cx="12" cy="8" r="4.5"/>'},
+  dolci:{l:"Dolci",i:'<path d="M4 14h16v6H4zM6 14V11h12v3M12 11V7"/><circle cx="12" cy="5" r="1"/>'},
+};
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const icon = (k,sz=16) => `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${(CATS[k]||CATS.pranzo).i}</svg>`;
+const B = Object.fromEntries(BLOGGERS.map(b => [b.id, b]));
+const P = PLACES.map((p,i) => ({...p, id:i}));
+const store = { get(k,d){try{return JSON.parse(localStorage.getItem(k)) ?? d}catch{return d}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}} };
+
+let selected = new Set(store.get("bloggers", [BLOGGERS[0].id]).filter(id => B[id]));
+let cat = "tutti", me = null, current = null;
+const markers = new Map();
+
+const toast = t => { const el=$("#toast"); el.textContent=t; el.classList.add("show"); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove("show"),2600); };
+const initials = n => n.split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase();
+const avatar = b => `<span class="av" style="background:${esc(b.color)}">${esc(initials(b.name))}</span>`;
+const dist = (a,b) => { const R=6371,r=Math.PI/180,dl=(b.lat-a.lat)*r,dn=(b.lng-a.lng)*r; const x=Math.sin(dl/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dn/2)**2; return 2*R*Math.asin(Math.sqrt(x)); };
+const fmt = km => km < 1 ? `${Math.round(km*100)*10} m` : `${km.toFixed(1).replace(".",",")} km`;
+const walk = km => `${Math.max(1,Math.round(km/4.8*60))} min a piedi`;
+
+/* ---------- map ---------- */
+const map = new maplibregl.Map({
+  container:"map", style:makeMapStyle(),
+  center:[12.4787,41.8976], zoom:13.2, attributionControl:{compact:true, customAttribution:"© OpenStreetMap contributors"}
+});
+map.on("error", e => console.warn(e.error?.message || e));
+map.on("moveend", () => { if (!me) renderNear(); });
+const wide = () => window.innerWidth >= 760;
+const pad = () => wide() ? {top:110,bottom:60,left:60,right:(window.innerWidth>=1100?560:420)} : {top:140,bottom:120,left:40,right:40};
+
+function visible(){ return P.filter(p => selected.has(p.blogger) && (cat==="tutti" || p.category===cat)); }
+
+let nums = new Map();
+function renderMarkers(){
+  const v = visible().sort((a,b)=>a.name.localeCompare(b.name,"it"));
+  nums = new Map(v.map((p,i)=>[p.id,i+1]));
+  const multi = selected.size > 1;
+  for (const m of markers.values()) m.remove();
+  markers.clear();
+  for (const p of v) {
+    const el = document.createElement("div");
+    el.innerHTML = `<button class="pin${current?.id===p.id?" sel":""}" style="--ring:${multi?esc(B[p.blogger]?.color||"#fff"):"#fff"}" aria-label="${nums.get(p.id)}. ${esc(p.name)}">${nums.get(p.id)}</button>`;
+    el.addEventListener("click", ev => { ev.stopPropagation(); openCard(p); });
+    markers.set(p.id, new maplibregl.Marker({element:el, anchor:"center"}).setLngLat([p.lng,p.lat]).addTo(map));
+  }
+}
+
+function renderChips(){
+  const present = new Set(P.filter(p=>selected.has(p.blogger)).map(p=>p.category));
+  const keys = ["tutti", ...Object.keys(CATS).filter(k=>present.has(k))];
+  if (!keys.includes(cat)) cat = "tutti";
+  $("#chips").innerHTML = keys.map(k => `<button class="chip glass ${k===cat?"on":""}" data-c="${k}">${k==="tutti"?"Tutti":icon(k,15)+esc(CATS[k].l)}</button>`).join("");
+}
+
+function renderTop(){
+  const sel = BLOGGERS.filter(b=>selected.has(b.id));
+  $("#stack").innerHTML = sel.slice(0,3).map(avatar).join("");
+  $("#subtitle").textContent = sel.length ? sel.map(b=>b.name).join(", ") + ` · ${visible().length} posti` : "Seleziona il tuo food blogger";
+}
+
+function renderDrawer(){
+  const q = $("#q").value.trim().toLowerCase();
+  const list = BLOGGERS.filter(b => !q || [b.name,b.handle,b.city].join(" ").toLowerCase().includes(q));
+  $("#blist").innerHTML = list.length ? list.map(b => {
+    const n = P.filter(p=>p.blogger===b.id).length;
+    return `<button class="brow ${selected.has(b.id)?"on":""}" data-b="${esc(b.id)}" aria-pressed="${selected.has(b.id)}">${avatar(b)}<span class="t"><b>${esc(b.name)}</b><small>${esc(b.handle)} · ${esc(b.city)} · ${n} posti</small></span><span class="tick"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg></span></button>`;
+  }).join("") : `<div class="empty">Nessun blogger trovato per “${esc(q)}”.</div>`;
+}
+
+function renderNear(){
+  const c = me || {lat:map.getCenter().lat, lng:map.getCenter().lng};
+  const list = visible().map(p => ({p, d:dist(c,p)})).sort((a,b)=> me ? a.d-b.d : nums.get(a.p.id)-nums.get(b.p.id));
+  $("#nearTitle").textContent = me ? "Vicino a te" : `${list.length} posti`;
+  const near = [...list].sort((a,b)=>a.d-b.d)[0];
+  $("#nearSub").textContent = list.length ? (me ? `Il più vicino: ${near.p.name}, ${fmt(near.d)}` : `Al centro della mappa: ${near.p.name}`) : (selected.size ? "Nessun posto in questa categoria" : "Scegli un food blogger per iniziare");
+  $("#nearList").innerHTML = list.map(({p,d}) => `<button class="item" data-p="${p.id}"><span class="num">${nums.get(p.id)}</span><span class="t"><b>${esc(p.name)}</b><small>${esc(CATS[p.category]?.l||p.category)} · ${esc(p.address)}${selected.size>1?" · "+esc(B[p.blogger]?.name):""}</small></span>${me?`<span class="km">${fmt(d)}</span>`:""}</button>`).join("");
+}
+
+function openCard(p){
+  current = p; const b = B[p.blogger] || {};
+  document.querySelectorAll(".pin.sel").forEach(e=>e.classList.remove("sel"));
+  markers.get(p.id)?.getElement().firstElementChild.classList.add("sel");
+  const d = me ? dist(me,p) : null;
+  const gmaps = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(`${p.name}, ${p.address}, ${b.city||"Roma"}`);
+  const video = p.video || b.instagram;
+  $("#card").innerHTML = `
+    <div class="head">
+      <button class="x" id="closeCard" aria-label="Chiudi"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <div class="cat"><span class="num">${nums.get(p.id)||""}</span>${esc(CATS[p.category]?.l||p.category)}${d!=null?` · ${fmt(d)} · ${walk(d)}`:""}</div>
+      <h3>${esc(p.name)}</h3>
+      <p class="addr">${esc(p.address)}</p>
+    </div>
+    <div class="info">
+      <div class="who">${avatar(b)}<span>Selezionato da <b>${esc(b.name)}</b>${p.year?` nel ${esc(p.year)}`:""}</span></div>
+      <div class="tags">${p.adv?'<span class="tag adv">Collaborazione / ADV</span>':""}${p.sample?'<span class="tag sample">Dato d\'esempio, da verificare</span>':""}${p.note?`<span class="tag">${esc(p.note)}</span>`:""}</div>
+      <div class="acts">
+        <a class="btn dark" href="${esc(video)}" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>${p.video?"Guarda il video":"Profilo del blogger"}</a>
+        <a class="btn" href="${esc(gmaps)}" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 11l18-8-8 18-2-8z"/></svg>Portami lì</a>
+      </div>
+    </div>`;
+  $("#card").classList.add("open");
+  $("#closeCard").addEventListener("click", closeCard);
+  map.easeTo({center:[p.lng,p.lat], offset: wide() ? [-160,-60] : [0,-150], duration:500});
+}
+function closeCard(){ $("#card").classList.remove("open"); document.querySelectorAll(".pin.sel").forEach(e=>e.classList.remove("sel")); current=null; }
+
+function renderAll(){ store.set("bloggers",[...selected]); renderChips(); renderMarkers(); renderTop(); renderDrawer(); renderNear(); }
+
+function fitVisible(){
+  const v = visible(); if (!v.length) return;
+  const bb = new maplibregl.LngLatBounds(); v.forEach(p=>bb.extend([p.lng,p.lat]));
+  map.fitBounds(bb, {padding:pad(), maxZoom:15, duration:600});
+}
+
+/* ---------- events ---------- */
+const drawer = open => { $("#drawer").classList.toggle("open",open); $("#scrim").classList.toggle("open",open); if(open) setTimeout(()=>$("#q").focus(),250); };
+$("#openDrawer").addEventListener("click", () => drawer(true));
+$("#scrim").addEventListener("click", () => drawer(false));
+document.addEventListener("keydown", e => { if (e.key==="Escape") { drawer(false); closeCard(); } });
+$("#q").addEventListener("input", renderDrawer);
+$("#blist").addEventListener("click", e => {
+  const r = e.target.closest(".brow"); if (!r) return;
+  const id = r.dataset.b; selected.has(id) ? selected.delete(id) : selected.add(id);
+  closeCard(); renderAll(); fitVisible();
+});
+$("#chips").addEventListener("click", e => { const c=e.target.closest(".chip"); if(!c) return; cat=c.dataset.c; closeCard(); renderAll(); });
+$("#sheetToggle").addEventListener("click", () => { const o=$("#sheet").classList.toggle("open"); $("#sheetToggle").setAttribute("aria-expanded",o); });
+$("#nearList").addEventListener("click", e => { const it=e.target.closest(".item"); if(!it) return; if (!wide()) $("#sheet").classList.remove("open"); openCard(P[+it.dataset.p]); });
+map.on("click", closeCard);
+
+let meMarker = null;
+$("#locate").addEventListener("click", () => {
+  if (!navigator.geolocation) return toast("Il tuo browser non supporta la posizione");
+  toast("Cerco la tua posizione…");
+  navigator.geolocation.getCurrentPosition(pos => {
+    me = {lat:pos.coords.latitude, lng:pos.coords.longitude};
+    const el = document.createElement("div"); el.className="me";
+    meMarker?.remove(); meMarker = new maplibregl.Marker({element:el}).setLngLat([me.lng,me.lat]).addTo(map);
+    $("#locate").classList.add("on");
+    map.flyTo({center:[me.lng,me.lat], zoom:15});
+    renderNear(); $("#sheet").classList.add("open"); $("#sheetToggle").setAttribute("aria-expanded",true);
+    const far = visible().every(p => dist(me,p) > 30);
+    toast(far ? "Sei lontano da Roma: i posti sono tutti lontani" : "Ecco i posti più vicini a te");
+  }, () => toast("Posizione non disponibile: controlla i permessi. Nell’anteprima di Claude non funziona, serve il link online"), {enableHighAccuracy:true, timeout:10000});
+});
+
+if (wide()) $("#sheet").classList.add("open");
+renderAll();
+if (!selected.size) drawer(true); else { const v=visible(); if (v.length) { const bb=new maplibregl.LngLatBounds(); v.forEach(p=>bb.extend([p.lng,p.lat])); map.fitBounds(bb,{padding:pad(),maxZoom:15,duration:0}); } }
+}
+</script>
+</body>
+</html>
