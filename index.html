@@ -29,10 +29,10 @@ a{color:inherit}
 
 /* top bar: blocchi separati */
 .top{position:fixed;left:var(--gap);right:var(--gap);top:calc(var(--gap) + var(--sat));display:flex;gap:var(--gap);align-items:stretch;z-index:5}
-.brand{display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 14px 8px 8px;flex:1 1 auto;max-width:460px;text-align:left;background:var(--blue)!important}
+.brand{display:flex;align-items:center;gap:12px;min-height:60px;padding:10px 16px;flex:1 1 auto;max-width:460px;text-align:left;background:var(--blue)!important}
 .brand .logo{width:44px;height:44px;border-radius:50%;background:var(--ink);display:grid;place-items:center;flex:none}
 .brand b{display:block;font-size:28px;font-stretch:72%;font-weight:800;text-transform:uppercase;line-height:.95}
-.brand small{display:block;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
+.brand small{display:block;font-size:13px;font-weight:600;margin-top:3px;line-height:1.25}
 .round{width:60px;min-height:60px;display:grid;place-items:center;flex:none;background:var(--ink)!important;color:#fff}
 .round.on{background:var(--orange)!important;color:var(--ink)}
 .stack{display:flex;margin-left:auto}
@@ -143,10 +143,8 @@ a{color:inherit}
 <div id="map" aria-label="Mappa"></div>
 
 <div class="top">
-  <button class="brand glass" id="openDrawer" aria-label="Seleziona il tuo food blogger">
-    <span class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><path d="M10 7v4m2-4v4m2-4v4m-2 0v4"/></svg></span>
-    <span style="flex:1;min-width:0"><b>Che mangio?</b><small id="subtitle">Seleziona il tuo food blogger</small></span>
-    <span class="stack" id="stack"></span>
+  <button class="brand glass" id="openDrawer" aria-label="Che mangio? Seleziona la mappa del tuo blogger preferito">
+    <span style="flex:1;min-width:0"><b>Che mangio?</b><small id="subtitle">Seleziona la mappa del tuo blogger preferito</small></span>
   </button>
   <button class="round glass" id="locate" aria-label="Vicino a me"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg></button>
 </div>
@@ -246,9 +244,7 @@ function renderChips(){
 }
 
 function renderTop(){
-  const sel = BLOGGERS.filter(b=>selected.has(b.id));
-  $("#stack").innerHTML = sel.slice(0,3).map(avatar).join("");
-  $("#subtitle").textContent = sel.length ? sel.map(b=>b.name).join(", ") + ` · ${posti(visible().length)}` : "Seleziona il tuo food blogger";
+  $("#subtitle").textContent = "Seleziona la mappa del tuo blogger preferito";
 }
 
 function renderDrawer(){
