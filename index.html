@@ -29,7 +29,6 @@ a{color:inherit}
 /* top bar: blocchi separati */
 .top{z-index:22!important;position:fixed;left:var(--gap);right:var(--gap);top:calc(var(--gap) + var(--sat));display:flex;gap:var(--gap);align-items:stretch;z-index:5}
 .brand{display:flex;align-items:center;gap:12px;min-height:60px;padding:10px 16px;flex:1 1 auto;max-width:460px;text-align:left;background:var(--blue)!important}
-.brand .logo{width:44px;height:44px;border-radius:50%;background:var(--ink);display:grid;place-items:center;flex:none}
 .brand b{display:block;font-size:28px;font-weight:700;text-transform:uppercase;line-height:.95}
 .brand small{display:block;font-size:13px;font-weight:600;margin-top:3px;line-height:1.25}
 .round{width:60px;min-height:60px;display:grid;place-items:center;flex:none;background:var(--ink)!important;color:#fff}
@@ -144,6 +143,7 @@ a{color:inherit}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
 .brand b,.sheet .hd b,.card h3,.brow b,.fhd .lbl,.drawer p{letter-spacing:-.03em}
+.brand .wordmark{display:block;height:66px;width:auto;margin:-4px 0 2px -4px}
 </style>
 </head>
 <body>
@@ -151,7 +151,7 @@ a{color:inherit}
 
 <div class="top">
   <button class="brand glass" id="openDrawer" aria-label="Che mangio? Seleziona la mappa del tuo blogger preferito">
-    <span style="flex:1;min-width:0"><b>Che mangio?</b><small id="subtitle">Seleziona la mappa del tuo blogger preferito</small></span>
+    <span style="flex:1;min-width:0"><img class="wordmark" src="img/logo.png" alt="Che mangio?" width="507" height="240"><small id="subtitle">Seleziona la mappa del tuo blogger preferito</small></span>
   </button>
   <button class="round glass" id="locate" aria-label="Vicino a me"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg></button>
 </div>
