@@ -34,9 +34,16 @@ a{color:inherit}
 .stack .av+.av{margin-left:-10px}
 
 /* categorie */
-.chips{position:fixed;left:0;right:0;top:calc(76px + var(--sat));display:flex;gap:6px;overflow-x:auto;padding:0 var(--gap) 6px;z-index:4;scrollbar-width:none}
-.chips::-webkit-scrollbar{display:none}
-.chip{flex:none;height:36px;padding:0 12px;font-size:14px;font-weight:700;display:flex;align-items:center;gap:6px;white-space:nowrap;background:var(--paper)}
+.filters{margin:0 14px 6px;border-top:2px solid var(--ink);flex:none}
+.fhd{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;text-align:left}
+.fhd b{font-size:20px;font-stretch:72%;font-weight:800;text-transform:uppercase}
+.fhd .sel{background:var(--green);color:#fff;font-size:13px;font-weight:700;padding:4px 10px}
+.fhd .sel:empty{display:none}
+.plus{margin-left:auto;font-size:30px;font-weight:400;line-height:1;transition:transform .2s}
+.filters.open .plus{transform:rotate(45deg)}
+.chips{display:none;flex-wrap:wrap;gap:6px;padding:2px 0 12px}
+.filters.open .chips{display:flex}
+.chip{height:36px;padding:0 12px;font-size:14px;font-weight:700;white-space:nowrap;background:var(--paper)}
 .chip.on{background:var(--green);color:#fff}
 
 /* pannello blogger */
@@ -105,7 +112,7 @@ a{color:inherit}
 .pin:hover,.pin.sel{transform:scale(1.3)}
 .pin.sel{background:var(--orange);color:var(--ink)}
 .me{width:18px;height:18px;border-radius:50%;background:#1e88e5;border:3px solid #fff;box-shadow:0 0 0 8px rgba(30,136,229,.25)}
-.toast{position:fixed;left:50%;top:calc(130px + var(--sat));transform:translateX(-50%);z-index:30;background:var(--ink);color:#fff;padding:10px 16px;font-size:14px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
+.toast{position:fixed;left:50%;top:calc(90px + var(--sat));transform:translateX(-50%);z-index:30;background:var(--ink);color:#fff;padding:10px 16px;font-size:14px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
 .toast.show{opacity:1}
 .maplibregl-ctrl-bottom-right{bottom:calc(var(--sab))}
 .maplibregl-ctrl-attrib{font-size:10px}
@@ -133,13 +140,16 @@ a{color:inherit}
   <button class="round glass" id="locate" aria-label="Vicino a me"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg></button>
 </div>
 
-<nav class="chips" id="chips" aria-label="Categorie"></nav>
 
 <section class="sheet glass" id="sheet">
   <button class="hd" id="sheetToggle" aria-expanded="false">
     <span><b id="nearTitle">I posti</b><small id="nearSub"></small></span>
     <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 15l6-6 6 6"/></svg>
   </button>
+  <div class="filters" id="filters">
+    <button class="fhd" id="filtToggle" aria-expanded="false" aria-controls="chips"><b>Filtri</b><span class="sel" id="filtSel"></span><span class="plus" aria-hidden="true">+</span></button>
+    <nav class="chips" id="chips" aria-label="Categorie"></nav>
+  </div>
   <div class="list" id="nearList"></div>
 </section>
 
@@ -185,6 +195,7 @@ const initials = n => n.split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCas
 const avatar = b => `<span class="av" style="background:${esc(b.color)}">${esc(initials(b.name))}</span>`;
 const dist = (a,b) => { const R=6371,r=Math.PI/180,dl=(b.lat-a.lat)*r,dn=(b.lng-a.lng)*r; const x=Math.sin(dl/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dn/2)**2; return 2*R*Math.asin(Math.sqrt(x)); };
 const fmt = km => km < 1 ? `${Math.round(km*100)*10} m` : `${km.toFixed(1).replace(".",",")} km`;
+const posti = n => `${n} ${n===1?"posto":"posti"}`;
 const walk = km => `${Math.max(1,Math.round(km/4.8*60))} min a piedi`;
 
 /* ---------- map ---------- */
@@ -195,7 +206,7 @@ const map = new maplibregl.Map({
 map.on("error", e => console.warn(e.error?.message || e));
 map.on("moveend", () => { if (!me) renderNear(); });
 const wide = () => window.innerWidth >= 760;
-const pad = () => wide() ? {top:110,bottom:60,left:60,right:(window.innerWidth>=1100?560:420)} : {top:140,bottom:120,left:40,right:40};
+const pad = () => wide() ? {top:110,bottom:60,left:60,right:(window.innerWidth>=1100?560:420)} : {top:100,bottom:170,left:40,right:40};
 
 function visible(){ return P.filter(p => selected.has(p.blogger) && (cat==="tutti" || p.category===cat)); }
 
@@ -218,13 +229,14 @@ function renderChips(){
   const present = new Set(P.filter(p=>selected.has(p.blogger)).map(p=>p.category));
   const keys = ["tutti", ...Object.keys(CATS).filter(k=>present.has(k))];
   if (!keys.includes(cat)) cat = "tutti";
-  $("#chips").innerHTML = keys.map(k => `<button class="chip glass ${k===cat?"on":""}" data-c="${k}">${k==="tutti"?"Tutti":icon(k,15)+esc(CATS[k].l)}</button>`).join("");
+  $("#chips").innerHTML = keys.map(k => `<button class="chip glass ${k===cat?"on":""}" data-c="${k}" aria-pressed="${k===cat}">${k==="tutti"?"Tutti":esc(CATS[k].l)}</button>`).join("");
+  $("#filtSel").textContent = cat==="tutti" ? "" : CATS[cat].l;
 }
 
 function renderTop(){
   const sel = BLOGGERS.filter(b=>selected.has(b.id));
   $("#stack").innerHTML = sel.slice(0,3).map(avatar).join("");
-  $("#subtitle").textContent = sel.length ? sel.map(b=>b.name).join(", ") + ` · ${visible().length} posti` : "Seleziona il tuo food blogger";
+  $("#subtitle").textContent = sel.length ? sel.map(b=>b.name).join(", ") + ` · ${posti(visible().length)}` : "Seleziona il tuo food blogger";
 }
 
 function renderDrawer(){
@@ -239,7 +251,7 @@ function renderDrawer(){
 function renderNear(){
   const c = me || {lat:map.getCenter().lat, lng:map.getCenter().lng};
   const list = visible().map(p => ({p, d:dist(c,p)})).sort((a,b)=> me ? a.d-b.d : nums.get(a.p.id)-nums.get(b.p.id));
-  $("#nearTitle").textContent = me ? "Vicino a te" : `${list.length} posti`;
+  $("#nearTitle").textContent = me ? "Vicino a te" : posti(list.length);
   const near = [...list].sort((a,b)=>a.d-b.d)[0];
   $("#nearSub").textContent = list.length ? (me ? `Il più vicino: ${near.p.name}, ${fmt(near.d)}` : `Al centro della mappa: ${near.p.name}`) : (selected.size ? "Nessun posto in questa categoria" : "Scegli un food blogger per iniziare");
   $("#nearList").innerHTML = list.map(({p,d}) => `<button class="item" data-p="${p.id}"><span class="num">${nums.get(p.id)}</span><span class="t"><b>${esc(p.name)}</b><small>${esc(CATS[p.category]?.l||p.category)} · ${esc(p.address)}${selected.size>1?" · "+esc(B[p.blogger]?.name):""}</small></span>${me?`<span class="km">${fmt(d)}</span>`:""}</button>`).join("");
@@ -292,7 +304,9 @@ $("#blist").addEventListener("click", e => {
   const id = r.dataset.b; selected.has(id) ? selected.delete(id) : selected.add(id);
   closeCard(); renderAll(); fitVisible();
 });
-$("#chips").addEventListener("click", e => { const c=e.target.closest(".chip"); if(!c) return; cat=c.dataset.c; closeCard(); renderAll(); });
+const filters = open => { $("#filters").classList.toggle("open",open); $("#filtToggle").setAttribute("aria-expanded",open); };
+$("#filtToggle").addEventListener("click", () => filters(!$("#filters").classList.contains("open")));
+$("#chips").addEventListener("click", e => { const c=e.target.closest(".chip"); if(!c) return; cat=c.dataset.c; filters(false); closeCard(); renderAll(); fitVisible(); });
 $("#sheetToggle").addEventListener("click", () => { const o=$("#sheet").classList.toggle("open"); $("#sheetToggle").setAttribute("aria-expanded",o); });
 $("#nearList").addEventListener("click", e => { const it=e.target.closest(".item"); if(!it) return; if (!wide()) $("#sheet").classList.remove("open"); openCard(P[+it.dataset.p]); });
 map.on("click", closeCard);
