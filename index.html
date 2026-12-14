@@ -93,6 +93,7 @@ a{color:inherit}
 .sheet .hd small{font-size:var(--t-small);display:block;margin-top:2px}
 .sheet .list{max-height:0;overflow-y:auto;transition:max-height .25s;display:grid;grid-template-columns:minmax(0,1fr);padding:0 6px}
 .sheet.open .list{max-height:44vh;padding-bottom:8px}
+@media(max-width:759.98px){.sheet:not(.open) .filters{display:none}}
 .sheet .chev{transition:transform .2s;flex:none}
 .sheet.open .chev{transform:rotate(180deg)}
 .item{display:flex;gap:10px;align-items:flex-start;width:100%;padding:7px 8px;text-align:left}
