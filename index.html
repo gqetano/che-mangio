@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="vendor/maplibre-gl.css">
 <style>
 @font-face{font-family:"ABC Areal";src:url(fonts/ABCArealVariable.woff2) format("woff2");font-weight:400 700;font-style:normal;font-display:swap}
-:root{--t-xl:34px;--t-h1:24px;--t-h2:20px;--t-lead:28px;--t-h3:15px;--t-body:14px;--t-small:13px;--t-micro:12px;color-scheme:light;--ink:#111;--paper:#fff;--grey:#e4e4e2;--muted:#555;--pink:#f5a3cc;--blue:#7cc5ef;--orange:#f0683a;--green:#2e6a42;--gap:10px;--toph:60px;
+:root{--t-xl:34px;--t-h1:24px;--t-h2:20px;--t-lead:28px;--t-h3:15px;--t-body:14px;--t-small:13px;--t-micro:12px;color-scheme:light;--ink:#111;--paper:#fff;--grey:#e4e4e2;--muted:#555;--pink:#f5a3cc;--blue:#7cc5ef;--orange:#f0683a;--green:#2e6a42;--orange-dark:color-mix(in srgb,var(--orange) 65%,#000);--gap:10px;--toph:60px;
   --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:var(--grey);color:var(--ink);font:16px/1.4 "ABC Areal",system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:-.01em}
@@ -46,17 +46,17 @@ a{color:inherit}
 /* categorie */
 .filters{margin:0 14px 6px;border-top:2px solid var(--ink);flex:none}
 .fhd{display:flex;align-items:center;gap:6px;width:100%;min-height:46px;padding:4px 0}
-.fhd .lbl{font-size:var(--t-h2);font-weight:700;text-transform:uppercase;min-height:40px;padding-right:6px;flex:none}
+.fhd .lbl{font-size:var(--t-h2);font-weight:700;text-transform:uppercase;min-height:40px;padding:0 6px 0 0;flex:none}
 .sels{display:flex;flex-wrap:wrap;gap:var(--gap);flex:1}
-.sel{display:flex;align-items:center;gap:6px;background:var(--green);color:#fff;font-size:var(--t-small);font-weight:700;height:32px;padding:0 6px 0 10px}
+.sel{display:flex;align-items:center;gap:6px;background:var(--orange-dark);color:#fff;font-size:var(--t-small);font-weight:700;height:32px;padding:0 6px 0 10px}
 .sel svg{flex:none}
-.plus{margin-left:auto;width:40px;height:40px;flex:none;font-size:30px;font-weight:400;line-height:1;display:grid;place-items:center}
+.plus{margin-left:auto;width:20px;height:40px;padding:0;flex:none;display:grid;place-items:center}
 .plus span{display:block;transition:transform .2s}
 .filters.open .plus span{transform:rotate(45deg)}
 .chips{display:none;flex-wrap:wrap;gap:var(--gap);padding:2px 0 12px}
 .filters.open .chips{display:flex}
 .chip{height:36px;padding:0 12px;font-size:var(--t-body);font-weight:700;white-space:nowrap;background:var(--paper)}
-.chip.on{background:var(--green);color:#fff}
+.chip.on{background:var(--orange-dark);color:#fff}
 
 /* pannello blogger */
 .scrim{position:fixed;inset:0;background:rgba(17,17,17,.3);z-index:20;opacity:0;pointer-events:none;transition:opacity .2s}
@@ -174,7 +174,7 @@ body{position:fixed;inset:0;width:100%}
     <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 15l6-6 6 6"/></svg>
   </button>
   <div class="filters" id="filters">
-    <div class="fhd"><button class="lbl" id="filtLabel" aria-controls="chips">Filtri</button><span class="sels" id="filtSel"></span><button class="plus" id="filtToggle" aria-expanded="false" aria-controls="chips" aria-label="Mostra filtri"><span>+</span></button></div>
+    <div class="fhd"><button class="lbl" id="filtLabel" aria-controls="chips">Filtri</button><span class="sels" id="filtSel"></span><button class="plus" id="filtToggle" aria-expanded="false" aria-controls="chips" aria-label="Mostra filtri"><span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="display:block"><path d="M5 12h14M12 5v14"/></svg></span></button></div>
     <nav class="chips" id="chips" aria-label="Categorie"></nav>
   </div>
   <div class="list" id="nearList"></div>
