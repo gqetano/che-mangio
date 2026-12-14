@@ -29,12 +29,17 @@ a{color:inherit}
 .glass{background:var(--paper)}
 
 /* top bar: blocchi separati */
-.top{z-index:22!important;position:fixed;left:var(--gap);right:var(--gap);top:calc(var(--gap) + var(--sat));display:flex;gap:var(--gap);align-items:stretch;z-index:5}
-.brand{display:flex;align-items:center;gap:12px;min-height:60px;padding:10px 16px;flex:1 1 auto;max-width:460px;text-align:left;background:var(--blue)!important}
+.top{z-index:22;position:fixed;left:var(--gap);right:var(--gap);top:calc(var(--gap) + var(--sat));display:grid;grid-template-columns:minmax(0,1fr) 34%;gap:var(--gap)}
+.brand{display:flex;align-items:center;min-height:96px;padding:10px 16px;background:var(--blue)}
 .brand b{display:block;font-size:28px;font-weight:700;text-transform:uppercase;line-height:.95}
 .brand small{display:block;font-size:13px;font-weight:600;margin-top:3px;line-height:1.25}
-.round{width:78px;min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;flex:none;background:var(--ink)!important;color:#fff}
-.round.on{background:var(--orange)!important;color:var(--ink)}
+.round{position:relative;display:grid;place-items:center;padding:10px;background:var(--ink);color:#fff;text-align:left}
+.round .rlbl{position:absolute;left:10px;top:10px;right:10px}
+.bar{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:0 6px 0 16px;background:var(--pink);font-size:17px;font-weight:700;letter-spacing:-.02em;text-align:left}
+.bar .plus{width:40px;height:40px;display:grid;place-items:center;font-size:30px;font-weight:400;line-height:1}
+.bar .plus span{transition:transform .2s}
+#openDrawer[aria-expanded=true] .plus span{transform:rotate(45deg)}
+.round.on{background:var(--orange);color:var(--ink)}
 .stack{display:flex;margin-left:auto}
 .av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:#fff;font-weight:700;font-size:13px;flex:none}
 .stack .av+.av{margin-left:-10px}
@@ -146,11 +151,9 @@ a{color:inherit}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
 .brand b,.sheet .hd b,.card h3,.brow b,.fhd .lbl,.drawer p{letter-spacing:-.03em}
-.brand .wordmark{display:block;height:84px;width:auto;margin:-10px 0 -6px -18px;mix-blend-mode:multiply}
-.rlbl{font-size:12px;font-weight:600;line-height:1}
-.bchev{flex:none;align-self:flex-end;margin-bottom:2px;transition:transform .2s}
-#openDrawer[aria-expanded=true] .bchev{transform:rotate(180deg)}
-.brand:active,.round:active{filter:brightness(.95)}
+.brand .wordmark{display:block;height:92px;width:auto;max-width:none;margin:-12px 0 -12px -20px;mix-blend-mode:multiply}
+.rlbl{font-size:13px;font-weight:600;line-height:1.15}
+#openDrawer[aria-expanded=true] .bar:active,.round:active{filter:brightness(.95)}
 .drawer p span{display:block}
 body{position:fixed;inset:0;width:100%}
 .more{padding:0;font-weight:700;text-decoration:underline;text-underline-offset:3px;min-height:32px}
@@ -164,11 +167,9 @@ body{position:fixed;inset:0;width:100%}
 <div id="map" aria-label="Mappa"></div>
 
 <div class="top">
-  <button class="brand glass" id="openDrawer" aria-label="Che mangio? Seleziona la mappa del tuo blogger preferito">
-    <span style="flex:1;min-width:0"><img class="wordmark" src="img/che-mangio-logo.png" alt="Che mangio?" width="1617" height="815"><small id="subtitle">Seleziona la mappa del tuo blogger preferito</small></span>
-    <svg class="bchev" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
-  </button>
-  <button class="round glass" id="locate" aria-label="Mostra la mia posizione"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg><small class="rlbl">Posizione</small></button>
+  <div class="brand"><img class="wordmark" src="img/che-mangio-logo.png" alt="Che mangio?" width="1617" height="815"></div>
+  <button class="round" id="locate" aria-label="Mostra la mia posizione"><small class="rlbl">La tua posizione</small><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/></svg></button>
+  <button class="bar" id="openDrawer"><span>Il tuo creator preferito</span><span class="plus" aria-hidden="true"><span>+</span></span></button>
 </div>
 
 
@@ -237,7 +238,8 @@ const map = new maplibregl.Map({
 map.on("error", e => console.warn(e.error?.message || e));
 map.on("moveend", () => { if (!me) renderNear(); });
 const wide = () => window.innerWidth >= 760;
-const pad = () => wide() ? {top:110,bottom:60,left:60,right:(window.innerWidth>=1100?560:420)} : {top:100,bottom:170,left:40,right:40};
+const topH = () => (document.querySelector(".top")?.offsetHeight || 160) + 30;
+const pad = () => wide() ? {top:topH(),bottom:60,left:60,right:(window.innerWidth>=1100?560:420)} : {top:topH(),bottom:170,left:40,right:40};
 
 function visible(){ return P.filter(p => selected.has(p.blogger) && (!cats.size || cats.has(p.category))); }
 
@@ -265,7 +267,6 @@ function renderChips(){
 }
 
 function renderTop(){
-  $("#subtitle").textContent = "Seleziona la mappa del tuo blogger preferito";
 }
 
 function renderDrawer(){
