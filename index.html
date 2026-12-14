@@ -41,12 +41,14 @@ a{color:inherit}
 
 /* categorie */
 .filters{margin:0 14px 6px;border-top:2px solid var(--ink);flex:none}
-.fhd{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;text-align:left}
-.fhd b{font-size:20px;font-stretch:72%;font-weight:800;text-transform:uppercase}
-.fhd .sel{background:var(--green);color:#fff;font-size:13px;font-weight:700;padding:4px 10px}
-.fhd .sel:empty{display:none}
-.plus{margin-left:auto;font-size:30px;font-weight:400;line-height:1;transition:transform .2s}
-.filters.open .plus{transform:rotate(45deg)}
+.fhd{display:flex;align-items:center;gap:6px;width:100%;min-height:46px;padding:4px 0}
+.fhd .lbl{font-size:20px;font-stretch:72%;font-weight:800;text-transform:uppercase;min-height:40px;padding-right:6px;flex:none}
+.sels{display:flex;flex-wrap:wrap;gap:6px;flex:1}
+.sel{display:flex;align-items:center;gap:6px;background:var(--green);color:#fff;font-size:13px;font-weight:700;height:32px;padding:0 6px 0 10px}
+.sel svg{flex:none}
+.plus{margin-left:auto;width:40px;height:40px;flex:none;font-size:30px;font-weight:400;line-height:1;display:grid;place-items:center}
+.plus span{display:block;transition:transform .2s}
+.filters.open .plus span{transform:rotate(45deg)}
 .chips{display:none;flex-wrap:wrap;gap:6px;padding:2px 0 12px}
 .filters.open .chips{display:flex}
 .chip{height:36px;padding:0 12px;font-size:14px;font-weight:700;white-space:nowrap;background:var(--paper)}
@@ -153,7 +155,7 @@ a{color:inherit}
     <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 15l6-6 6 6"/></svg>
   </button>
   <div class="filters" id="filters">
-    <button class="fhd" id="filtToggle" aria-expanded="false" aria-controls="chips"><b>Filtri</b><span class="sel" id="filtSel"></span><span class="plus" aria-hidden="true">+</span></button>
+    <div class="fhd"><button class="lbl" id="filtLabel" aria-controls="chips">Filtri</button><span class="sels" id="filtSel"></span><button class="plus" id="filtToggle" aria-expanded="false" aria-controls="chips" aria-label="Mostra filtri"><span>+</span></button></div>
     <nav class="chips" id="chips" aria-label="Categorie"></nav>
   </div>
   <div class="list" id="nearList"></div>
@@ -193,7 +195,7 @@ const P = PLACES.map((p,i) => ({...p, id:i}));
 const store = { get(k,d){try{return JSON.parse(localStorage.getItem(k)) ?? d}catch{return d}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}} };
 
 let selected = new Set(store.get("bloggers", [BLOGGERS[0].id]).filter(id => B[id]));
-let cat = "tutti", me = null, current = null;
+let cats = new Set(), me = null, current = null;
 const markers = new Map();
 
 const toast = t => { const el=$("#toast"); el.textContent=t; el.classList.add("show"); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove("show"),2600); };
@@ -214,7 +216,7 @@ map.on("moveend", () => { if (!me) renderNear(); });
 const wide = () => window.innerWidth >= 760;
 const pad = () => wide() ? {top:110,bottom:60,left:60,right:(window.innerWidth>=1100?560:420)} : {top:100,bottom:170,left:40,right:40};
 
-function visible(){ return P.filter(p => selected.has(p.blogger) && (cat==="tutti" || p.category===cat)); }
+function visible(){ return P.filter(p => selected.has(p.blogger) && (!cats.size || cats.has(p.category))); }
 
 let nums = new Map();
 function renderMarkers(){
@@ -234,9 +236,9 @@ function renderMarkers(){
 function renderChips(){
   const present = new Set(P.filter(p=>selected.has(p.blogger)).map(p=>p.category));
   const keys = ["tutti", ...Object.keys(CATS).filter(k=>present.has(k))];
-  if (!keys.includes(cat)) cat = "tutti";
-  $("#chips").innerHTML = keys.map(k => `<button class="chip glass ${k===cat?"on":""}" data-c="${k}" aria-pressed="${k===cat}">${k==="tutti"?"Tutti":esc(CATS[k].l)}</button>`).join("");
-  $("#filtSel").textContent = cat==="tutti" ? "" : CATS[cat].l;
+  for (const c of cats) if (!present.has(c)) cats.delete(c);
+  $("#chips").innerHTML = keys.map(k => { const on = k==="tutti" ? !cats.size : cats.has(k); return `<button class="chip glass ${on?"on":""}" data-c="${k}" aria-pressed="${on}">${k==="tutti"?"Tutti":esc(CATS[k].l)}</button>`; }).join("");
+  $("#filtSel").innerHTML = [...cats].map(k => `<button class="sel" data-x="${k}" aria-label="Togli ${esc(CATS[k].l)}">${esc(CATS[k].l)}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`).join("");
 }
 
 function renderTop(){
@@ -310,9 +312,13 @@ $("#blist").addEventListener("click", e => {
   const id = r.dataset.b; selected.has(id) ? selected.delete(id) : selected.add(id);
   closeCard(); renderAll(); fitVisible();
 });
-const filters = open => { $("#filters").classList.toggle("open",open); $("#filtToggle").setAttribute("aria-expanded",open); };
-$("#filtToggle").addEventListener("click", () => filters(!$("#filters").classList.contains("open")));
-$("#chips").addEventListener("click", e => { const c=e.target.closest(".chip"); if(!c) return; cat=c.dataset.c; filters(false); closeCard(); renderAll(); fitVisible(); });
+const filters = open => { $("#filters").classList.toggle("open",open); $("#filtToggle").setAttribute("aria-expanded",open); $("#filtToggle").setAttribute("aria-label", open?"Chiudi filtri":"Mostra filtri"); };
+const toggleFilters = () => filters(!$("#filters").classList.contains("open"));
+$("#filtToggle").addEventListener("click", toggleFilters);
+$("#filtLabel").addEventListener("click", toggleFilters);
+const catsChanged = () => { closeCard(); renderAll(); fitVisible(); };
+$("#chips").addEventListener("click", e => { const c=e.target.closest(".chip"); if(!c) return; const k=c.dataset.c; if (k==="tutti") cats.clear(); else cats.has(k) ? cats.delete(k) : cats.add(k); catsChanged(); });
+$("#filtSel").addEventListener("click", e => { const x=e.target.closest(".sel"); if(!x) return; cats.delete(x.dataset.x); catsChanged(); });
 $("#sheetToggle").addEventListener("click", () => { const o=$("#sheet").classList.toggle("open"); $("#sheetToggle").setAttribute("aria-expanded",o); });
 $("#nearList").addEventListener("click", e => { const it=e.target.closest(".item"); if(!it) return; if (!wide()) $("#sheet").classList.remove("open"); openCard(P[+it.dataset.p]); });
 map.on("click", closeCard);
