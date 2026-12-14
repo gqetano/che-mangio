@@ -16,7 +16,9 @@ window.makeMapStyle = function () {
       { id: "o-road", type: "line", source: "omt", "source-layer": "transportation",
         filter: ["in", ["get", "class"], ["literal", ["motorway", "trunk", "primary", "secondary", "tertiary", "minor", "pedestrian"]]],
         layout: { "line-cap": "round", "line-join": "round" },
-        paint: { "line-color": C.road, "line-width": ["match", ["get", "class"], ["motorway", "trunk", "primary", "secondary"], w(2, 16), "tertiary", w(1.5, 12), w(.6, 8)] } });
+        paint: { "line-color": C.road, "line-width": ["interpolate", ["exponential", 1.6], ["zoom"],
+          12, ["match", ["get", "class"], ["motorway", "trunk", "primary", "secondary"], 2, "tertiary", 1.5, .6],
+          17, ["match", ["get", "class"], ["motorway", "trunk", "primary", "secondary"], 16, "tertiary", 12, 8]] } });
   }
   if (window.BASEMAP) {
     style.sources.base = { type: "geojson", data: BASEMAP, buffer: 32, tolerance: 0.3 };
