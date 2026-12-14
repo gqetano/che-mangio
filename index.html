@@ -95,7 +95,7 @@ a{color:inherit}
 .sheet.open .list{max-height:44vh;padding-bottom:8px}
 @media(max-width:759.98px){.sheet:not(.open) .filters{display:none}}
 .sheet .chev{transition:transform .2s;flex:none}
-.sheet.open .chev{transform:rotate(180deg)}
+.sheet.open .chev{transform:rotate(45deg)}
 .item{display:flex;gap:10px;align-items:flex-start;width:100%;padding:7px 8px;text-align:left}
 .item:hover{background:rgba(255,255,255,.25)}
 .num{width:26px;height:26px;padding:0;letter-spacing:0;border-radius:50%;background:var(--ink);color:#fff;font-size:var(--t-micro);font-weight:700;display:grid;place-items:center;flex:none;font-variant-numeric:tabular-nums}
@@ -172,7 +172,7 @@ body{position:fixed;inset:0;width:100%}
 <section class="sheet glass" id="sheet">
   <button class="hd" id="sheetToggle" aria-expanded="false">
     <span><b id="nearTitle">Che mangio?</b><small id="nearSub"></small></span>
-    <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 15l6-6 6 6"/></svg>
+    <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M12 5v14"/></svg>
   </button>
   <div class="filters" id="filters">
     <div class="fhd"><button class="lbl" id="filtLabel" aria-controls="chips">Filtri</button><span class="sels" id="filtSel"></span><button class="plus" id="filtToggle" aria-expanded="false" aria-controls="chips" aria-label="Mostra filtri"><span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="display:block"><path d="M5 12h14M12 5v14"/></svg></span></button></div>
