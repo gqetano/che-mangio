@@ -17,10 +17,12 @@
 @font-face{font-family:"ABC Areal";src:url(fonts/ABCArealVariable.woff2) format("woff2");font-weight:400 700;font-style:normal;font-display:swap}
 :root{color-scheme:light;--ink:#111;--paper:#fff;--grey:#e4e4e2;--muted:#555;--pink:#f5a3cc;--blue:#7cc5ef;--orange:#f0683a;--green:#2e6a42;--gap:10px;--toph:60px;
   --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--grey);color:var(--ink);font:16px/1.4 "ABC Areal",system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:-.01em}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
-button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+button:focus,a:focus{outline:none}
+button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset:-3px}
+button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
 a{color:inherit}
 .cond{font-weight:700;text-transform:uppercase;letter-spacing:.01em;line-height:.95}
 #map{position:fixed;inset:0}
@@ -31,7 +33,7 @@ a{color:inherit}
 .brand{display:flex;align-items:center;gap:12px;min-height:60px;padding:10px 16px;flex:1 1 auto;max-width:460px;text-align:left;background:var(--blue)!important}
 .brand b{display:block;font-size:28px;font-weight:700;text-transform:uppercase;line-height:.95}
 .brand small{display:block;font-size:13px;font-weight:600;margin-top:3px;line-height:1.25}
-.round{width:60px;min-height:60px;display:grid;place-items:center;flex:none;background:var(--ink)!important;color:#fff}
+.round{width:78px;min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;flex:none;background:var(--ink)!important;color:#fff}
 .round.on{background:var(--orange)!important;color:var(--ink)}
 .stack{display:flex;margin-left:auto}
 .av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:#fff;font-weight:700;font-size:13px;flex:none}
@@ -144,6 +146,10 @@ a{color:inherit}
 
 .brand b,.sheet .hd b,.card h3,.brow b,.fhd .lbl,.drawer p{letter-spacing:-.03em}
 .brand .wordmark{display:block;height:84px;width:auto;margin:-10px 0 -6px -18px;mix-blend-mode:multiply}
+.rlbl{font-size:12px;font-weight:600;line-height:1}
+.bchev{flex:none;align-self:flex-end;margin-bottom:2px;transition:transform .2s}
+#openDrawer[aria-expanded=true] .bchev{transform:rotate(180deg)}
+.brand:active,.round:active{filter:brightness(.95)}
 </style>
 </head>
 <body>
@@ -152,8 +158,9 @@ a{color:inherit}
 <div class="top">
   <button class="brand glass" id="openDrawer" aria-label="Che mangio? Seleziona la mappa del tuo blogger preferito">
     <span style="flex:1;min-width:0"><img class="wordmark" src="img/che-mangio-logo.png" alt="Che mangio?" width="1617" height="815"><small id="subtitle">Seleziona la mappa del tuo blogger preferito</small></span>
+    <svg class="bchev" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
   </button>
-  <button class="round glass" id="locate" aria-label="Vicino a me"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg></button>
+  <button class="round glass" id="locate" aria-label="Mostra la mia posizione"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg><small class="rlbl">Posizione</small></button>
 </div>
 
 
