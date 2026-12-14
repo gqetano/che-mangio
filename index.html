@@ -18,7 +18,7 @@
 :root{color-scheme:light;--ink:#111;--paper:#fff;--grey:#e4e4e2;--muted:#555;--pink:#f5a3cc;--blue:#7cc5ef;--orange:#f0683a;--green:#2e6a42;--gap:10px;--toph:60px;
   --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:var(--grey);color:var(--ink);font:16px/1.4 "ABC Areal",system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:-.01em}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:var(--grey);color:var(--ink);font:16px/1.4 "ABC Areal",system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:-.01em}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 button:focus,a:focus{outline:none}
 button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset:-3px}
@@ -150,6 +150,8 @@ a{color:inherit}
 .bchev{flex:none;align-self:flex-end;margin-bottom:2px;transition:transform .2s}
 #openDrawer[aria-expanded=true] .bchev{transform:rotate(180deg)}
 .brand:active,.round:active{filter:brightness(.95)}
+.drawer p span{display:block}
+body{position:fixed;inset:0;width:100%}
 </style>
 </head>
 <body>
@@ -180,7 +182,7 @@ a{color:inherit}
 
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer" aria-label="Food blogger">
-  <header><p>Scegli di chi ti fidi. Il resto lo fa la mappa.</p></header>
+  <header><p><span>Scegli di chi ti fidi.</span> <span>Il resto lo fa la mappa.</span></p></header>
   <div class="body"><label class="search" id="searchBox"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Cerca un blogger o una città" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></label>
   <div class="blist" id="blist"></div></div>
 </aside>
@@ -326,7 +328,8 @@ function fitVisible(){
 /* ---------- events ---------- */
 const drawer = open => { if (!open) $("#q").blur(); $("#drawer").classList.toggle("open",open); $("#openDrawer").setAttribute("aria-expanded",open); $("#scrim").classList.toggle("open",open); };
 $("#q").addEventListener("blur", () => setTimeout(() => window.scrollTo(0,0), 60));
-$("#q").addEventListener("focus", () => setTimeout(() => window.scrollTo(0,0), 350));
+window.visualViewport?.addEventListener("resize", () => { if (document.activeElement !== $("#q")) window.scrollTo(0,0); });
+window.addEventListener("scroll", () => { if (document.activeElement !== $("#q") && window.scrollY) window.scrollTo(0,0); }, {passive:true});
 const topRO = new ResizeObserver(() => document.documentElement.style.setProperty("--toph", $(".top").offsetHeight + "px"));
 topRO.observe($(".top"));
 $("#openDrawer").addEventListener("click", () => drawer(!$("#drawer").classList.contains("open")));
