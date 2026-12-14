@@ -12,18 +12,17 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Che mangio? Mappe dei food blogger</title>
 <meta name="claude:search" content="Mappa interattiva dei locali consigliati dai food blogger a Roma. Si sceglie il blogger, si filtra per categoria e si vede la lista numerata dei posti, con la scheda di ogni locale e il link al video. Stile minimal: mappa grigia con strade bianche, pin numerati neri e blocchi di colore rosa, azzurro, arancio e verde.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="vendor/maplibre-gl.css">
 <style>
+@font-face{font-family:"ABC Areal";src:url(fonts/ABCArealVariable.woff2) format("woff2");font-weight:400 700;font-style:normal;font-display:swap}
 :root{color-scheme:light;--ink:#111;--paper:#fff;--grey:#e4e4e2;--muted:#555;--pink:#f5a3cc;--blue:#7cc5ef;--orange:#f0683a;--green:#2e6a42;--gap:10px;--toph:60px;
   --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;overflow:hidden;background:var(--grey);color:var(--ink);font:16px/1.4 Archivo,system-ui,-apple-system,"Segoe UI",sans-serif}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--grey);color:var(--ink);font:16px/1.4 "ABC Areal",system-ui,-apple-system,"Segoe UI",sans-serif}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 a{color:inherit}
-.cond{font-stretch:72%;font-weight:800;text-transform:uppercase;letter-spacing:.01em;line-height:.95}
+.cond{font-weight:700;text-transform:uppercase;letter-spacing:.01em;line-height:.95}
 #map{position:fixed;inset:0}
 .glass{background:var(--paper)}
 
@@ -31,7 +30,7 @@ a{color:inherit}
 .top{z-index:22!important;position:fixed;left:var(--gap);right:var(--gap);top:calc(var(--gap) + var(--sat));display:flex;gap:var(--gap);align-items:stretch;z-index:5}
 .brand{display:flex;align-items:center;gap:12px;min-height:60px;padding:10px 16px;flex:1 1 auto;max-width:460px;text-align:left;background:var(--blue)!important}
 .brand .logo{width:44px;height:44px;border-radius:50%;background:var(--ink);display:grid;place-items:center;flex:none}
-.brand b{display:block;font-size:28px;font-stretch:72%;font-weight:800;text-transform:uppercase;line-height:.95}
+.brand b{display:block;font-size:28px;font-weight:700;text-transform:uppercase;line-height:.95}
 .brand small{display:block;font-size:13px;font-weight:600;margin-top:3px;line-height:1.25}
 .round{width:60px;min-height:60px;display:grid;place-items:center;flex:none;background:var(--ink)!important;color:#fff}
 .round.on{background:var(--orange)!important;color:var(--ink)}
@@ -42,7 +41,7 @@ a{color:inherit}
 /* categorie */
 .filters{margin:0 14px 6px;border-top:2px solid var(--ink);flex:none}
 .fhd{display:flex;align-items:center;gap:6px;width:100%;min-height:46px;padding:4px 0}
-.fhd .lbl{font-size:20px;font-stretch:72%;font-weight:800;text-transform:uppercase;min-height:40px;padding-right:6px;flex:none}
+.fhd .lbl{font-size:20px;font-weight:700;text-transform:uppercase;min-height:40px;padding-right:6px;flex:none}
 .sels{display:flex;flex-wrap:wrap;gap:var(--gap);flex:1}
 .sel{display:flex;align-items:center;gap:6px;background:var(--green);color:#fff;font-size:13px;font-weight:700;height:32px;padding:0 6px 0 10px}
 .sel svg{flex:none}
@@ -60,8 +59,8 @@ a{color:inherit}
 .drawer{position:fixed;top:calc(var(--sat) + 2*var(--gap) + var(--toph));left:var(--gap);right:var(--gap);max-width:460px;max-height:calc(100svh - var(--sat) - var(--sab) - 3*var(--gap) - var(--toph));z-index:21;display:flex;flex-direction:column;gap:var(--gap);opacity:0;transform:translateY(-12px);visibility:hidden;transition:opacity .2s,transform .2s,visibility .2s}
 .drawer.open{opacity:1;transform:none;visibility:visible}
 .drawer header{padding:14px 16px;background:var(--pink);position:relative}
-.drawer h2{margin:0 0 4px;font-size:24px;font-stretch:72%;font-weight:800;text-transform:uppercase;line-height:.95}
-.drawer p{margin:0;font-size:24px;font-weight:300;line-height:1.15;letter-spacing:-.01em;text-wrap:balance}
+.drawer h2{margin:0 0 4px;font-size:24px;font-weight:700;text-transform:uppercase;line-height:.95}
+.drawer p{margin:0;font-size:24px;font-weight:400;line-height:1.15;letter-spacing:-.01em;text-wrap:balance}
 .drawer .body{background:var(--paper);flex:0 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden}
 .search{margin:12px;position:relative}
 .search input{width:100%;height:46px;border:0;border-radius:0;outline:none;box-shadow:none;background:var(--grey);padding:0 14px 0 40px;font:inherit;font-size:16px;-webkit-appearance:none;appearance:none}
@@ -76,7 +75,7 @@ a{color:inherit}
 .search[hidden]+.blist{padding-top:4px}
 .brow .av{width:44px;height:44px;font-size:17px}
 .brow .t{flex:1}
-.brow b{display:block;font-size:20px;font-stretch:72%;font-weight:800;text-transform:uppercase}
+.brow b{display:block;font-size:20px;font-weight:700;text-transform:uppercase}
 .brow small{display:block;color:var(--muted);font-size:13px}
 .tick{width:28px;height:28px;border:2px solid var(--ink);display:grid;place-items:center;flex:none;color:transparent}
 .brow.on .tick{background:var(--ink);color:#fff}
@@ -85,7 +84,7 @@ a{color:inherit}
 /* legenda numerata (vicino a...) */
 .sheet{position:fixed;left:var(--gap);right:var(--gap);bottom:calc(var(--gap) + var(--sab));z-index:6;max-width:460px;overflow:hidden;background:var(--orange)!important;display:flex;flex-direction:column}
 .sheet .hd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;width:100%;text-align:left}
-.sheet .hd b{display:block;font-size:24px;font-stretch:72%;font-weight:800;text-transform:uppercase;line-height:1}
+.sheet .hd b{display:block;font-size:24px;font-weight:700;text-transform:uppercase;line-height:1}
 .sheet .hd small{font-size:13px;display:block;margin-top:2px}
 .sheet .list{max-height:0;overflow-y:auto;transition:max-height .25s;display:grid;grid-template-columns:minmax(0,1fr);padding:0 6px}
 .sheet.open .list{max-height:44vh;padding-bottom:8px}
@@ -95,7 +94,7 @@ a{color:inherit}
 .item:hover{background:rgba(255,255,255,.25)}
 .num{width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;flex:none;font-variant-numeric:tabular-nums}
 .item .t{flex:1}
-.item b{display:block;font-weight:800;font-size:15px;line-height:1.15}
+.item b{display:block;font-weight:700;font-size:15px;line-height:1.15}
 .item small{font-size:12.5px;display:block}
 .item .km{font-variant-numeric:tabular-nums;font-size:13px;font-weight:700;white-space:nowrap;padding-top:4px}
 
@@ -107,7 +106,7 @@ a{color:inherit}
 .card .x{position:absolute;right:8px;top:8px;width:40px;height:40px;display:grid;place-items:center;background:#fff;color:var(--ink)}
 .card .cat{font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px}
 .card .cat .num{background:#fff;color:var(--ink)}
-.card h3{margin:8px 44px 4px 0;font-size:34px;font-stretch:72%;font-weight:800;text-transform:uppercase;line-height:.95;text-wrap:balance}
+.card h3{margin:8px 44px 4px 0;font-size:34px;font-weight:700;text-transform:uppercase;line-height:.95;text-wrap:balance}
 .card .addr{font-size:14px;margin:0;opacity:.9}
 .who{display:flex;align-items:center;gap:8px;font-size:14px;margin-bottom:10px}
 .who .av{width:26px;height:26px;font-size:12px}
@@ -126,7 +125,7 @@ a{color:inherit}
 .go .btn{font-size:14px;text-align:center;padding:0 6px;line-height:1.1}
 
 /* pin numerati */
-.pin{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:#fff;font:700 12px/1 Archivo,system-ui,sans-serif;font-variant-numeric:tabular-nums;border:2px solid var(--ring,#fff);cursor:pointer;transition:transform .15s,background .15s}
+.pin{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:#fff;font:700 12px/1 "ABC Areal",system-ui,sans-serif;font-variant-numeric:tabular-nums;border:2px solid var(--ring,#fff);cursor:pointer;transition:transform .15s,background .15s}
 .pin:hover,.pin.sel{transform:scale(1.3)}
 .pin.sel{background:var(--orange);color:var(--ink)}
 .me{width:18px;height:18px;border-radius:50%;background:#1e88e5;border:3px solid #fff;box-shadow:0 0 0 8px rgba(30,136,229,.25)}
