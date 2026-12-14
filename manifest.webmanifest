@@ -1,1 +1,1 @@
-{"name":"Che mangio?","short_name":"Che mangio","start_url":"./index.html","display":"standalone","background_color":"#ffffff","theme_color":"#e4e4e2","icons":[{"src":"icon-180.png?v=3","sizes":"180x180","type":"image/png"},{"src":"icon-512.png?v=3","sizes":"512x512","type":"image/png"}]}
+{"name":"Che mangio?","short_name":"Che mangio","start_url":"./index.html","display":"standalone","background_color":"#e8412c","theme_color":"#e4e4e2","icons":[{"src":"icon-180.png?v=4","sizes":"180x180","type":"image/png"},{"src":"icon-512.png?v=4","sizes":"512x512","type":"image/png"}]}
