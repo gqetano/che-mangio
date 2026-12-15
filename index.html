@@ -135,8 +135,9 @@ html.preload *{transition:none!important;animation:none!important}
 .card.open{transform:none;visibility:visible}
 .card .info{animation:fadein .7s var(--ease)}
 @keyframes fadein{from{opacity:0}to{opacity:1}}
-.card.empty .head{padding-bottom:16px;background:color-mix(in srgb,var(--c-card) 45%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:background-color .7s var(--ease)}.card.empty h3{margin:0}
-.card .head{background:var(--c-card);color:#fff;padding:16px 16px 14px;position:relative}
+.card.empty .head{padding-bottom:16px;background:color-mix(in srgb,var(--c-card) 45%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:background-color .7s var(--ease)}.card.empty h3{margin:0;font-size:var(--t-h1)}
+.card .head{background:var(--c-card);color:#fff;padding:16px 16px 14px;position:relative;transition:background-color .6s var(--ease)}
+.card h3{transition:font-size .6s cubic-bezier(.65,0,.35,1),margin .6s cubic-bezier(.65,0,.35,1)}
 .card .info{background:var(--paper);padding:14px 16px 16px}
 .card .x{position:absolute;right:8px;top:8px;width:40px;height:40px;display:grid;place-items:center;background:#fff;color:var(--ink)}
 .card .cat{font-size:var(--t-small);font-weight:700;display:flex;align-items:center;gap:8px}
@@ -361,7 +362,10 @@ function openCard(p){
         <a class="btn" id="goBtn" href="${esc(goUrl)}" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 11l18-8-8 18-2-8z"/></svg>Portami lì</a>
       </div>
     </div>`;
-  $("#card").classList.remove("empty"); $("#card").classList.add("open"); grow(_h0,_was);
+  { const c=$("#card"), fromEmpty=_was && c.classList.contains("empty"), hd=c.querySelector(".head");
+    c.classList.remove("empty"); c.classList.add("open");
+    if (fromEmpty && hd) { hd.style.transition="none"; hd.style.backgroundColor="color-mix(in srgb,var(--c-card) 45%,transparent)"; hd.offsetHeight; hd.style.transition=""; hd.style.backgroundColor=""; } }
+  grow(_h0,_was);
   $("#closeCard").addEventListener("click", closeCard);
   $("#moreBtn")?.addEventListener("click", () => { const l=$("#others"), o=l.hidden; l.hidden=!o; $("#moreBtn").setAttribute("aria-expanded",o); });
   $("#others")?.addEventListener("click", e => { const r=e.target.closest(".orow"); if(!r) return; selected=new Set([r.dataset.b]); cats.clear(); renderAll(); openCard(P[+r.dataset.p]); });
@@ -374,17 +378,19 @@ function grow(h0, was){ const c=$("#card"); clearTimeout(grow.t); c.style.transi
 const EMPTY = `<div class="head"><h3>Seleziona una location</h3></div>`;
 function emptyHeight(){ const c=$("#card"), k=c.cloneNode(false); k.removeAttribute("id"); k.className="card open empty"; k.innerHTML=EMPTY;
   k.style.cssText="visibility:hidden;position:fixed;transition:none;animation:none;height:auto;width:"+c.offsetWidth+"px"; document.body.appendChild(k); const h=k.offsetHeight; k.remove(); return h; }
-function emptyCard(){ const c=$("#card"), h0=c.offsetHeight, was=c.classList.contains("open");
+function emptyCard(){ const c=$("#card"), h0=c.offsetHeight, was=c.classList.contains("open"), head=c.querySelector(".head"), h3=head?.querySelector("h3");
   clearTimeout(emptyCard.t); clearTimeout(emptyCard.t2);
-  if (wide() && was && !c.classList.contains("empty")) {
-    // un solo movimento: l'altezza scende fino a quella finale mentre il contenuto sfuma e cambia
+  if (wide() && was && !c.classList.contains("empty") && head && h3) {
+    // lo stesso pannello: scende, si schiarisce mentre si muove, e solo il titolo cambia
     const hE=emptyHeight();
     c.style.transition="none"; c.style.height=h0+"px"; c.style.overflow="hidden"; c.offsetHeight;
     c.style.transition="height .6s cubic-bezier(.65,0,.35,1)"; c.style.height=hE+"px";
-    [...c.children].forEach(el=>{ el.style.transition="opacity .25s ease"; el.style.opacity="0"; });
-    emptyCard.t=setTimeout(()=>{ if (current) return; c.innerHTML=EMPTY; c.classList.add("open","empty");
-      const hd=c.firstElementChild; hd.style.opacity="0"; hd.offsetHeight; hd.style.transition="opacity .35s ease"; hd.style.opacity="1"; }, 260);
-    emptyCard.t2=setTimeout(()=>{ if (current) return; c.style.height=""; c.style.overflow=""; c.style.transition=""; }, 640);
+    const gone=[...c.children].filter(el=>el!==head).concat([...head.children].filter(el=>el!==h3));
+    gone.forEach(el=>{ el.style.transition="opacity .25s ease"; el.style.opacity="0"; });
+    h3.style.transition="opacity .22s ease"; h3.style.opacity="0";
+    c.classList.add("empty");
+    emptyCard.t=setTimeout(()=>{ if (current) return; gone.forEach(el=>el.remove()); h3.textContent="Seleziona una location"; h3.style.transition="opacity .35s ease"; h3.style.opacity="1"; }, 240);
+    emptyCard.t2=setTimeout(()=>{ if (current) return; c.innerHTML=EMPTY; c.style.height=""; c.style.overflow=""; c.style.transition=""; }, 660);
     return;
   }
   c.innerHTML=EMPTY; c.classList.add("open","empty"); grow(h0,was); }
