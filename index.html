@@ -64,20 +64,19 @@ html.preload *{transition:none!important;animation:none!important}
 /* colonna: blocco creator (lilla) + blocco posti (verde) */
 .side{position:fixed;left:var(--gap);right:var(--gap);bottom:calc(var(--gap) + var(--sab));z-index:6;max-width:460px;display:flex;flex-direction:column;gap:var(--gap);max-height:calc(100svh - var(--sat) - var(--sab) - 3*var(--gap) - var(--toph))}
 .picker{background:var(--c-bar);display:flex;flex-direction:column;min-height:0;flex:none}
-.picker .phd{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:6px 4px 6px 14px;width:100%;font-size:var(--t-h3);font-weight:700}
-.pchips{display:flex;flex-wrap:wrap;gap:6px;flex:1;min-width:0}.ptitle{font:inherit;text-align:left;padding:8px 0;flex:1}
-.pplus{width:40px;height:40px;display:grid;place-items:center;flex:none}
+.picker .phd{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:14px 6px 14px 14px}
+.picker .lead{margin:0;font-size:var(--t-lead);font-weight:400;line-height:1.1;letter-spacing:-.03em}
+.picker .lead span{display:block}
+.psearch{width:44px;height:44px;display:grid;place-items:center;flex:none;margin-top:-6px}
+.psearch .ic-x,.picker.open .psearch .ic-lens{display:none}.picker.open .psearch .ic-x{display:block}
+.pchips{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 14px}.pchips:empty{display:none}
 .cchip{display:flex;align-items:center;gap:6px;height:36px;padding:0 4px 0 3px;background:var(--paper);color:var(--ink);font-size:var(--t-small);font-weight:700;border-radius:18px}
 .cchip .av{width:30px;height:30px;font-size:var(--t-micro)}.cchip .x{width:28px;height:28px;display:grid;place-items:center}
-.picker .chev{transition:transform .3s var(--ease);flex:none}
-.picker.open .chev{transform:rotate(45deg)}
-.picker .pbody{display:none;min-height:0;flex-direction:column}
-.picker.open .pbody{display:flex}
-.picker .lead{margin:0;padding:0 14px 14px;font-size:var(--t-lead);font-weight:400;line-height:1.1;letter-spacing:-.03em}
-.picker .lead span{display:block}
-.picker .pick{background:var(--paper);margin:0 14px 14px;min-height:0;display:flex;flex-direction:column}
+.picker .pick{display:none;background:var(--paper);margin:0 14px 14px;min-height:0;flex-direction:column}
+.picker.open .pick{display:flex}
 .picker .blist{max-height:34vh}
 .pick .search{display:block;margin:12px}
+.pick .search input{padding-left:14px}
 .sheet.none{display:none}
 .intro{background:var(--paper);padding:16px 56px 16px 16px;position:relative}
 .intro[hidden]{display:none}
@@ -135,8 +134,8 @@ html.preload *{transition:none!important;animation:none!important}
 .card.open{transform:none;visibility:visible}
 .card .info{animation:fadein .7s var(--ease)}
 @keyframes fadein{from{opacity:0}to{opacity:1}}
-.card.empty .head{padding-bottom:16px;background:color-mix(in srgb,var(--c-card) 45%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:background-color .7s var(--ease)}.card.empty h3{margin:0;font-size:var(--t-h1)}
-.card .head{background:var(--c-card);color:#fff;padding:16px 16px 14px;position:relative;transition:background-color .6s var(--ease)}
+.card.empty .head{padding-bottom:16px;background:color-mix(in srgb,var(--paper) 72%,transparent);color:var(--c-card);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:background-color .7s var(--ease),color .7s var(--ease)}.card.empty h3{margin:0;font-size:var(--t-h1)}
+.card .head{background:var(--c-card);color:#fff;padding:16px 16px 14px;position:relative;transition:background-color .6s var(--ease),color .6s var(--ease)}
 .card h3{transition:font-size .6s cubic-bezier(.65,0,.35,1),margin .6s cubic-bezier(.65,0,.35,1)}
 .card .info{background:var(--paper);padding:14px 16px 16px}
 .card .x{position:absolute;right:8px;top:8px;width:40px;height:40px;display:grid;place-items:center;background:#fff;color:var(--ink)}
@@ -207,10 +206,9 @@ body{position:fixed;inset:0;width:100%}
 
 <div class="side" id="side">
 <section class="picker" id="picker">
-  <div class="phd"><div class="pchips" id="pickChips"><button class="ptitle" id="pickTitle" type="button">Scegli il tuo creator</button></div><button class="pplus" id="pickToggle" type="button" aria-expanded="false" aria-controls="pbody" aria-label="Aggiungi creator"><svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M12 5v14"/></svg></button></div>
-  <div class="pbody" id="pbody"><p class="lead"><span>Scegli di chi ti fidi.</span><span>Il resto lo fa la mappa.</span></p>
-  <div class="pick" id="pick"><label class="search" id="searchBox"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Cerca un creator o una città" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></label>
-  <div class="blist" id="blist"></div></div></div>
+  <div class="phd"><p class="lead"><span>Scegli di chi ti fidi.</span><span>Il resto lo fa la mappa.</span></p><button class="psearch" id="pickToggle" type="button" aria-expanded="false" aria-controls="pick" aria-label="Cerca un creator"><svg class="ic-lens" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><svg class="ic-x" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="pchips" id="pickChips"></div>
+  <div class="pick" id="pick"><label class="search" id="searchBox"><input id="q" type="search" placeholder="Cerca un creator o una città" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></label><div class="blist" id="blist"></div></div>
 </section>
 <section class="sheet glass" id="sheet">
   <button class="hd" id="sheetToggle" aria-expanded="false">
@@ -304,7 +302,7 @@ function renderTop(){
   const sel=BLOGGERS.filter(b=>selected.has(b.id));
   $("#pickChips").innerHTML = sel.length
     ? sel.map(b=>`<span class="cchip">${avatar(b)}<span>${esc(b.name)}</span><button class="x" type="button" data-off="${esc(b.id)}" aria-label="Togli ${esc(b.name)}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span>`).join("")
-    : `<button class="ptitle" id="pickTitle" type="button">Scegli il tuo creator</button>`;
+    : "";
   $("#sheet").classList.toggle("none", !sel.length);
 }
 
@@ -364,7 +362,7 @@ function openCard(p){
     </div>`;
   { const c=$("#card"), fromEmpty=_was && c.classList.contains("empty"), hd=c.querySelector(".head");
     c.classList.remove("empty"); c.classList.add("open");
-    if (fromEmpty && hd) { hd.style.transition="none"; hd.style.backgroundColor="color-mix(in srgb,var(--c-card) 45%,transparent)"; hd.offsetHeight; hd.style.transition=""; hd.style.backgroundColor=""; } }
+    if (fromEmpty && hd) { hd.style.transition="none"; hd.style.backgroundColor="color-mix(in srgb,var(--paper) 72%,transparent)"; hd.style.color="var(--c-card)"; hd.offsetHeight; hd.style.transition=""; hd.style.backgroundColor=""; hd.style.color=""; } }
   grow(_h0,_was);
   $("#closeCard").addEventListener("click", closeCard);
   $("#moreBtn")?.addEventListener("click", () => { const l=$("#others"), o=l.hidden; l.hidden=!o; $("#moreBtn").setAttribute("aria-expanded",o); });
@@ -416,14 +414,13 @@ $("#blist").addEventListener("click", e => {
   const r = e.target.closest(".brow"); if (!r) return;
   const id=r.dataset.b; if (selected.has(id)) selected.delete(id); else selected.add(id);
   if (current && !selected.has(current.blogger)) closeCard();
-  renderAll(); fitVisible();
+  $("#q").value=""; $("#q").blur(); picker(false); renderAll(); fitVisible();
 });
-const picker = open => { $("#picker").classList.toggle("open",open); $("#pickToggle").setAttribute("aria-expanded",open); if (open && !wide()) { $("#sheet").classList.remove("open"); $("#sheetToggle").setAttribute("aria-expanded",false); } };
+const picker = open => { $("#picker").classList.toggle("open",open); $("#pickToggle").setAttribute("aria-expanded",open); $("#pickToggle").setAttribute("aria-label", open?"Chiudi ricerca":"Cerca un creator"); if (open) { renderDrawer(); setTimeout(()=>$("#q").focus({preventScroll:true}),50); } else { $("#q").value=""; } if (open && !wide()) { $("#sheet").classList.remove("open"); $("#sheetToggle").setAttribute("aria-expanded",false); } };
 $("#pickToggle").addEventListener("click", () => picker(!$("#picker").classList.contains("open")));
 $("#pickChips").addEventListener("click", e => {
   const x=e.target.closest("[data-off]");
   if (x) { selected.delete(x.dataset.off); if (current && !selected.has(current.blogger)) closeCard(); renderAll(); fitVisible(); return; }
-  if (e.target.closest(".ptitle")) picker(!$("#picker").classList.contains("open"));
 });
 const filters = open => { $("#filters").classList.toggle("open",open); $("#filtToggle").setAttribute("aria-expanded",open); $("#filtToggle").setAttribute("aria-label", open?"Chiudi filtri":"Mostra filtri"); };
 const toggleFilters = () => filters(!$("#filters").classList.contains("open"));
