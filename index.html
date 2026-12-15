@@ -48,7 +48,7 @@ a{color:inherit}
 .fhd{display:flex;align-items:center;gap:6px;width:100%;min-height:46px;padding:4px 0}
 .fhd .lbl{font-size:var(--t-h2);font-weight:700;text-transform:uppercase;min-height:40px;padding:0 6px 0 0;flex:none}
 .sels{display:flex;flex-wrap:wrap;gap:var(--gap);flex:1}
-.sel{display:flex;align-items:center;gap:6px;background:var(--c-list-dark);color:#fff;font-size:var(--t-small);font-weight:700;height:32px;padding:0 6px 0 10px}
+.fcount{min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--c-on);color:var(--ink);font-size:var(--t-micro);font-weight:700;display:grid;place-items:center}.fcount[hidden]{display:none}
 .sel svg{flex:none}
 .plus{margin-left:auto;width:20px;height:40px;padding:0;flex:none;display:grid;place-items:center}
 .plus span{display:block;transition:transform .3s var(--ease)}
@@ -64,7 +64,11 @@ html.preload *{transition:none!important;animation:none!important}
 /* colonna: blocco creator (lilla) + blocco posti (verde) */
 .side{position:fixed;left:var(--gap);right:var(--gap);bottom:calc(var(--gap) + var(--sab));z-index:6;max-width:460px;display:flex;flex-direction:column;gap:var(--gap);max-height:calc(100svh - var(--sat) - var(--sab) - 3*var(--gap) - var(--toph))}
 .picker{background:var(--c-bar);display:flex;flex-direction:column;min-height:0;flex:none}
-.picker .phd{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:0 14px;width:100%;text-align:left;font-size:var(--t-h3);font-weight:700}
+.picker .phd{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:6px 4px 6px 14px;width:100%;font-size:var(--t-h3);font-weight:700}
+.pchips{display:flex;flex-wrap:wrap;gap:6px;flex:1;min-width:0}.ptitle{font:inherit;text-align:left;padding:8px 0;flex:1}
+.pplus{width:40px;height:40px;display:grid;place-items:center;flex:none}
+.cchip{display:flex;align-items:center;gap:6px;height:36px;padding:0 4px 0 3px;background:var(--paper);color:var(--ink);font-size:var(--t-small);font-weight:700;border-radius:18px}
+.cchip .av{width:30px;height:30px;font-size:var(--t-micro)}.cchip .x{width:28px;height:28px;display:grid;place-items:center}
 .picker .chev{transition:transform .3s var(--ease);flex:none}
 .picker.open .chev{transform:rotate(45deg)}
 .picker .pbody{display:none;min-height:0;flex-direction:column}
@@ -202,7 +206,7 @@ body{position:fixed;inset:0;width:100%}
 
 <div class="side" id="side">
 <section class="picker" id="picker">
-  <button class="phd" id="pickToggle" aria-expanded="false" aria-controls="pbody"><span id="pickTitle">Scegli il tuo creator</span><svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M12 5v14"/></svg></button>
+  <div class="phd"><div class="pchips" id="pickChips"><button class="ptitle" id="pickTitle" type="button">Scegli il tuo creator</button></div><button class="pplus" id="pickToggle" type="button" aria-expanded="false" aria-controls="pbody" aria-label="Aggiungi creator"><svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M12 5v14"/></svg></button></div>
   <div class="pbody" id="pbody"><p class="lead"><span>Scegli di chi ti fidi.</span><span>Il resto lo fa la mappa.</span></p>
   <div class="pick" id="pick"><label class="search" id="searchBox"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Cerca un creator o una città" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></label>
   <div class="blist" id="blist"></div></div></div>
@@ -213,7 +217,7 @@ body{position:fixed;inset:0;width:100%}
     <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M12 5v14"/></svg>
   </button>
   <div class="filters" id="filters">
-    <div class="fhd"><button class="lbl" id="filtLabel" aria-controls="chips">Filtri</button><span class="sels" id="filtSel"></span><button class="plus" id="filtToggle" aria-expanded="false" aria-controls="chips" aria-label="Mostra filtri"><span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="display:block"><path d="M5 12h14M12 5v14"/></svg></span></button></div>
+    <div class="fhd"><button class="lbl" id="filtLabel" aria-controls="chips">Filtri</button><span class="fcount" id="filtSel" hidden></span><span class="sels"></span><button class="plus" id="filtToggle" aria-expanded="false" aria-controls="chips" aria-label="Mostra filtri"><span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="display:block"><path d="M5 12h14M12 5v14"/></svg></span></button></div>
     <nav class="chips" id="chips" aria-label="Categorie"></nav>
   </div>
   <div class="list" id="nearList"></div>
@@ -292,13 +296,15 @@ function renderChips(){
   const keys = ["tutti", ...Object.keys(CATS).filter(k=>present.has(k))];
   for (const c of cats) if (!present.has(c)) cats.delete(c);
   $("#chips").innerHTML = keys.map(k => { const on = k==="tutti" ? !cats.size : cats.has(k); return `<button class="chip glass ${on?"on":""}" data-c="${k}" aria-pressed="${on}">${k==="tutti"?"Tutti":esc(CATS[k].l)}</button>`; }).join("");
-  $("#filtSel").innerHTML = [...cats].map(k => `<button class="sel" data-x="${k}" aria-label="Togli ${esc(CATS[k].l)}">${esc(CATS[k].l)}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`).join("");
+  const fc=$("#filtSel"); fc.textContent=cats.size||""; fc.hidden=!cats.size; fc.setAttribute("aria-label", cats.size ? cats.size+" filtri attivi" : "");
 }
 
 function renderTop(){
-  const names=[...selected].map(id=>B[id]?.name).filter(Boolean);
-  $("#pickTitle").textContent = names.length ? names[0] : "Scegli il tuo creator";
-  $("#sheet").classList.toggle("none", !names.length);
+  const sel=BLOGGERS.filter(b=>selected.has(b.id));
+  $("#pickChips").innerHTML = sel.length
+    ? sel.map(b=>`<span class="cchip">${avatar(b)}<span>${esc(b.name)}</span><button class="x" type="button" data-off="${esc(b.id)}" aria-label="Togli ${esc(b.name)}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span>`).join("")
+    : `<button class="ptitle" id="pickTitle" type="button">Scegli il tuo creator</button>`;
+  $("#sheet").classList.toggle("none", !sel.length);
 }
 
 function renderDrawer(){
@@ -402,18 +408,24 @@ document.addEventListener("keydown", e => { if (e.key==="Escape") closeCard(); }
 $("#q").addEventListener("input", renderDrawer);
 $("#blist").addEventListener("click", e => {
   const r = e.target.closest(".brow"); if (!r) return;
-  selected = new Set([r.dataset.b]); cats.clear(); $("#q").value = ""; $("#q").blur(); picker(false);
-  closeCard(); renderAll(); fitVisible();
+  const id=r.dataset.b; if (selected.has(id)) selected.delete(id); else selected.add(id);
+  if (current && !selected.has(current.blogger)) closeCard();
+  renderAll(); fitVisible();
 });
 const picker = open => { $("#picker").classList.toggle("open",open); $("#pickToggle").setAttribute("aria-expanded",open); if (open && !wide()) { $("#sheet").classList.remove("open"); $("#sheetToggle").setAttribute("aria-expanded",false); } };
 $("#pickToggle").addEventListener("click", () => picker(!$("#picker").classList.contains("open")));
+$("#pickChips").addEventListener("click", e => {
+  const x=e.target.closest("[data-off]");
+  if (x) { selected.delete(x.dataset.off); if (current && !selected.has(current.blogger)) closeCard(); renderAll(); fitVisible(); return; }
+  if (e.target.closest(".ptitle")) picker(!$("#picker").classList.contains("open"));
+});
 const filters = open => { $("#filters").classList.toggle("open",open); $("#filtToggle").setAttribute("aria-expanded",open); $("#filtToggle").setAttribute("aria-label", open?"Chiudi filtri":"Mostra filtri"); };
 const toggleFilters = () => filters(!$("#filters").classList.contains("open"));
 $("#filtToggle").addEventListener("click", toggleFilters);
 $("#filtLabel").addEventListener("click", toggleFilters);
 const catsChanged = () => { closeCard(); renderAll(); fitVisible(); };
 $("#chips").addEventListener("click", e => { const c=e.target.closest(".chip"); if(!c) return; const k=c.dataset.c; if (k==="tutti") cats.clear(); else cats.has(k) ? cats.delete(k) : cats.add(k); catsChanged(); });
-$("#filtSel").addEventListener("click", e => { const x=e.target.closest(".sel"); if(!x) return; cats.delete(x.dataset.x); catsChanged(); });
+
 $("#sheetToggle").addEventListener("click", () => { const o=$("#sheet").classList.toggle("open"); $("#sheetToggle").setAttribute("aria-expanded",o); });
 $("#nearList").addEventListener("click", e => { const it=e.target.closest(".item"); if(!it) return; if (!wide()) $("#sheet").classList.remove("open"); openCard(P[+it.dataset.p]); });
 map.on("click", closeCard);
