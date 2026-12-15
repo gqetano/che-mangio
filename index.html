@@ -389,6 +389,7 @@ map.on("click", closeCard);
 
 let meMarker = null;
 $("#locate").addEventListener("click", () => {
+  if ($("#locate").classList.contains("on")) { me = null; meMarker?.remove(); meMarker = null; $("#locate").classList.remove("on"); renderNear(); if (current) { const c=current; current=null; openCard(c); } return; }
   if (!navigator.geolocation) return toast("Il tuo browser non supporta la posizione");
   navigator.geolocation.getCurrentPosition(pos => {
     me = {lat:pos.coords.latitude, lng:pos.coords.longitude};
