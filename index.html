@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="it">
+<html lang="it" class="preload">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -60,6 +60,8 @@ a{color:inherit}
 .chip.on{background:var(--c-list-dark);color:#fff}
 
 /* pannello blogger */
+.sheet.none{display:none}
+html.preload *{transition:none!important;animation:none!important}
 .scrim{position:fixed;inset:0;background:transparent;z-index:20;opacity:0;pointer-events:none;transition:opacity .35s var(--ease)}
 .scrim.open{opacity:1;pointer-events:auto}
 .drawer{position:fixed;top:calc(var(--sat) + 2*var(--gap) + var(--toph));left:var(--gap);right:var(--gap);max-width:460px;max-height:calc(100svh - var(--sat) - var(--sab) - 3*var(--gap) - var(--toph));z-index:21;display:flex;flex-direction:column;gap:var(--gap);opacity:0;transform:translateY(-12px);visibility:hidden;transition:opacity .35s var(--ease),transform .4s var(--ease),visibility .4s}
@@ -169,7 +171,7 @@ body{position:fixed;inset:0;width:100%}
 <div class="top">
   <div class="brand"><img class="wordmark" src="img/che-mangio-logo-v2.png" alt="Che mangio?" width="1617" height="815"></div>
   <button class="round" id="locate" aria-label="Mostra la mia posizione"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/></svg></button>
-  <button class="bar" id="openDrawer"><span>Seleziona la mappa del tuo creator preferito</span><span class="plus" aria-hidden="true"><span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="display:block"><path d="M5 12h14M12 5v14"/></svg></span></span></button>
+  <button class="bar" id="openDrawer"><span id="barLabel">Scegli un creator</span><span class="plus" aria-hidden="true"><span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="display:block"><path d="M5 12h14M12 5v14"/></svg></span></span></button>
 </div>
 
 
@@ -218,7 +220,7 @@ const B = Object.fromEntries(BLOGGERS.map(b => [b.id, b]));
 const P = PLACES.map((p,i) => ({...p, id:i}));
 const store = { get(k,d){try{return JSON.parse(localStorage.getItem(k)) ?? d}catch{return d}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}} };
 
-let selected = new Set(store.get("bloggers", [BLOGGERS[0].id]).filter(id => B[id]));
+let selected = new Set(); // all'apertura nessun creator selezionato
 let cats = new Set(), me = null, current = null;
 const markers = new Map();
 
@@ -267,6 +269,9 @@ function renderChips(){
 }
 
 function renderTop(){
+  const names=[...selected].map(id=>B[id]?.name).filter(Boolean);
+  $("#barLabel").textContent = !names.length ? "Scegli un creator" : names[0] + (names.length>1 ? ` + ${names.length-1}` : "");
+  $("#sheet").classList.toggle("none", !names.length);
 }
 
 function renderDrawer(){
@@ -399,8 +404,9 @@ if (wide()) $("#sheet").classList.add("open");
 if (wide()) emptyCard();
 addEventListener("resize", () => { if (!current) { if (wide()) emptyCard(); else $("#card").classList.remove("open","empty"); } });
 renderAll();
-if (!selected.size) drawer(true); else { const v=visible(); if (v.length) { const bb=new maplibregl.LngLatBounds(); v.forEach(p=>bb.extend([p.lng,p.lat])); map.fitBounds(bb,{padding:pad(),maxZoom:15,duration:0}); } }
+if (selected.size) { const v=visible(); if (v.length) { const bb=new maplibregl.LngLatBounds(); v.forEach(p=>bb.extend([p.lng,p.lat])); map.fitBounds(bb,{padding:pad(),maxZoom:15,duration:0}); } }
 }
+requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.remove("preload")));
 </script>
 </body>
 </html>
