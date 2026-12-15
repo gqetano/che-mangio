@@ -64,7 +64,7 @@ html.preload *{transition:none!important;animation:none!important}
 /* colonna: blocco creator (lilla) + blocco posti (verde) */
 .side{position:fixed;left:var(--gap);right:var(--gap);bottom:calc(var(--gap) + var(--sab));z-index:6;max-width:460px;display:flex;flex-direction:column;gap:var(--gap);max-height:calc(100svh - var(--sat) - var(--sab) - 3*var(--gap) - var(--toph))}
 .picker{background:var(--c-bar);display:flex;flex-direction:column;min-height:0;flex:none}
-.picker .phd{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:14px 6px 14px 14px}
+.picker .phd{cursor:pointer;-webkit-tap-highlight-color:transparent;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:14px 6px 14px 14px}
 .picker .lead{margin:0;font-size:var(--t-lead);font-weight:400;line-height:1.1;letter-spacing:-.03em}
 .picker .lead span{display:block}
 .psearch{width:44px;height:44px;display:grid;place-items:center;flex:none;margin-top:-6px}
@@ -417,7 +417,8 @@ $("#blist").addEventListener("click", e => {
   $("#q").value=""; $("#q").blur(); picker(false); renderAll(); fitVisible();
 });
 const picker = open => { $("#picker").classList.toggle("open",open); $("#pickToggle").setAttribute("aria-expanded",open); $("#pickToggle").setAttribute("aria-label", open?"Chiudi ricerca":"Cerca un creator"); if (open) { renderDrawer(); setTimeout(()=>$("#q").focus({preventScroll:true}),50); } else { $("#q").value=""; } if (open && !wide()) { $("#sheet").classList.remove("open"); $("#sheetToggle").setAttribute("aria-expanded",false); } };
-$("#pickToggle").addEventListener("click", () => picker(!$("#picker").classList.contains("open")));
+$("#pickToggle").addEventListener("click", e => { e.stopPropagation(); picker(!$("#picker").classList.contains("open")); });
+$("#picker .phd").addEventListener("click", () => picker(!$("#picker").classList.contains("open")));
 $("#pickChips").addEventListener("click", e => {
   const x=e.target.closest("[data-off]");
   if (x) { selected.delete(x.dataset.off); if (current && !selected.has(current.blogger)) closeCard(); renderAll(); fitVisible(); return; }
