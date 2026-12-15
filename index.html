@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#e4e4e2">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-180.png?v=6">
+<link rel="apple-touch-icon" href="icon-180.png?v=7">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Che mangio">
@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="vendor/maplibre-gl.css">
 <style>
 @font-face{font-family:"ABC Areal";src:url(fonts/ABCArealVariable.woff2) format("woff2");font-weight:400 700;font-style:normal;font-display:swap}
-:root{--t-xl:34px;--t-h1:24px;--t-h2:20px;--t-lead:28px;--t-h3:15px;--t-body:14px;--t-small:13px;--t-micro:12px;color-scheme:light;--ink:#111;--paper:#fff;--grey:#e4e4e2;--muted:#555;/* palette: cambia solo questi */--c-logo:#a7902e;--c-bar:#e9bcdf;--c-list:#eb5736;--c-card:#5555f4;--c-on:#ffff55;--c-dark:#3a3a38;--c-verde:#3b826e;--c-marrone:#85591c;--c-list-dark:color-mix(in srgb,var(--c-list) 65%,#000);--gap:10px;--toph:60px;--ease:cubic-bezier(.22,1,.36,1);
+:root{--t-xl:34px;--t-h1:24px;--t-h2:20px;--t-lead:28px;--t-h3:15px;--t-body:14px;--t-small:13px;--t-micro:12px;color-scheme:light;--ink:#111;--paper:#fff;--grey:#e4e4e2;--muted:#555;/* palette: cambia solo questi */--c-logo:#fd4a22;--c-bar:#cccccc;--c-drawer:#b1a8f8;--c-list:#3b806d;--c-card:#5555f4;--c-on:#ffff55;--c-off:#a7902e;--c-marrone:#85591c;--c-list-dark:color-mix(in srgb,var(--c-list) 65%,#000);--gap:10px;--toph:60px;--ease:cubic-bezier(.22,1,.36,1);
   --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:var(--grey);color:var(--ink);font:16px/1.4 "ABC Areal",system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:-.01em}
@@ -33,7 +33,7 @@ a{color:inherit}
 .brand{display:flex;align-items:center;align-self:stretch;min-height:96px;padding:10px 16px;background:var(--c-logo)}
 .brand b{display:block;font-size:var(--t-h1);font-weight:700;text-transform:uppercase;line-height:.95}
 .brand small{display:block;font-size:var(--t-small);font-weight:600;margin-top:3px;line-height:1.25}
-.round{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;padding:0;background:var(--c-dark);color:#fff;transition:background-color .3s var(--ease),color .3s var(--ease)}
+.round{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;padding:0;background:var(--c-off);color:var(--ink);transition:background-color .3s var(--ease),color .3s var(--ease)}
 .bar{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;padding:0 14px;background:var(--c-bar);font-size:min(var(--t-h3),3.75vw);font-weight:700;letter-spacing:-.01em;text-align:left;white-space:nowrap}.bar>span:first-child{overflow:hidden;text-overflow:ellipsis}
 .bar .plus{width:20px;height:40px;flex:none;display:grid;place-items:center}
 .bar .plus span{transition:transform .3s var(--ease)}
@@ -63,7 +63,7 @@ a{color:inherit}
 .scrim.open{opacity:1;pointer-events:auto}
 .drawer{position:fixed;top:calc(var(--sat) + 2*var(--gap) + var(--toph));left:var(--gap);right:var(--gap);max-width:460px;max-height:calc(100svh - var(--sat) - var(--sab) - 3*var(--gap) - var(--toph));z-index:21;display:flex;flex-direction:column;gap:var(--gap);opacity:0;transform:translateY(-12px);visibility:hidden;transition:opacity .35s var(--ease),transform .4s var(--ease),visibility .4s}
 .drawer.open{opacity:1;transform:none;visibility:visible}
-.drawer header{padding:14px 16px;background:var(--c-bar);position:relative}
+.drawer header{padding:14px 16px;background:var(--c-drawer);position:relative}
 .drawer h2{margin:0 0 4px;font-size:var(--t-h1);font-weight:700;text-transform:uppercase;line-height:.95}
 .drawer p{margin:0;font-size:var(--t-lead);font-weight:400;line-height:1.15;letter-spacing:-.03em;text-wrap:balance}
 .drawer .body{background:var(--paper);flex:0 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden}
@@ -123,7 +123,7 @@ a{color:inherit}
 .tags:empty{display:none}
 .tag{font-size:var(--t-micro);font-weight:700;padding:3px 8px;background:var(--grey)}
 .tag.adv{background:var(--c-logo)}
-.tag.sample{background:var(--c-bar)}
+.tag.sample{background:var(--c-drawer)}
 .acts{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap)}
 .btn{height:48px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700;text-decoration:none;font-size:var(--t-h3);background:var(--grey)}
 .btn.dark{background:var(--ink);color:#fff}
@@ -133,7 +133,7 @@ a{color:inherit}
 .pin{width:28px;height:28px;padding:0;margin:0;border:0;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--ink);color:#fff;font:700 var(--t-micro)/28px "ABC Areal",system-ui,sans-serif;letter-spacing:0;font-variant-numeric:tabular-nums;text-align:center;-webkit-appearance:none;appearance:none;box-shadow:0 0 0 2px var(--ring,transparent);transform-origin:50% 50%;cursor:pointer;transition:transform .25s var(--ease),background-color .25s}
 .pin span{display:block;line-height:1;text-box:trim-both cap alphabetic}
 .pin:hover,.pin.sel{transform:scale(1.3)}
-.pin.sel{background:var(--c-list);color:var(--ink)}
+.pin.sel{background:var(--c-card);color:#fff}
 .me{width:18px;height:18px;border-radius:50%;background:#1e88e5;border:3px solid #fff;box-shadow:0 0 0 8px rgba(30,136,229,.25)}
 .toast{position:fixed;left:50%;top:calc(90px + var(--sat));transform:translateX(-50%);z-index:30;background:var(--ink);color:#fff;padding:10px 16px;font-size:var(--t-body);font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
 .toast.show{opacity:1}
