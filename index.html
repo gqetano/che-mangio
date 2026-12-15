@@ -75,6 +75,12 @@ html.preload *{transition:none!important;animation:none!important}
 .picker .blist{max-height:34vh}
 .pick .search{display:block;margin:12px}
 .sheet.none{display:none}
+.intro{background:var(--paper);padding:16px 56px 16px 16px;position:relative}
+.intro[hidden]{display:none}
+.intro h2{margin:0 0 8px;font-size:var(--t-h2);font-weight:700;text-transform:uppercase;letter-spacing:-.03em;line-height:1}
+.intro p{margin:0 0 8px;font-size:var(--t-body);line-height:1.4}
+.intro p:last-child{margin:0}
+.intro .ix{position:absolute;right:8px;top:8px;width:40px;height:40px;display:grid;place-items:center;background:var(--ink);color:#fff}
 .scrim{position:fixed;inset:0;background:transparent;z-index:20;opacity:0;pointer-events:none;transition:opacity .35s var(--ease)}
 .scrim.open{opacity:1;pointer-events:auto}
 .drawer{position:fixed;top:calc(var(--sat) + 2*var(--gap) + var(--toph));left:var(--gap);right:var(--gap);max-width:460px;max-height:calc(100svh - var(--sat) - var(--sab) - 3*var(--gap) - var(--toph));z-index:21;display:flex;flex-direction:column;gap:var(--gap);opacity:0;transform:translateY(-12px);visibility:hidden;transition:opacity .35s var(--ease),transform .4s var(--ease),visibility .4s}
@@ -184,6 +190,12 @@ body{position:fixed;inset:0;width:100%}
 
 <div class="top">
   <div class="brand"><img class="wordmark" src="img/che-mangio-logo-v2.png" alt="Che mangio?" width="1617" height="815"></div>
+  <section class="intro" id="intro" hidden aria-label="Cos'è Che mangio">
+    <button class="ix" id="introClose" aria-label="Chiudi"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <h2>Sei in giro e hai fame?</h2>
+    <p>Che mangio raccoglie in una mappa i posti provati dai food creator che segui. Scegli di chi ti fidi, guarda dove sono stati e vai: per ogni posto trovi il video originale sul loro profilo e la strada per arrivarci.</p>
+    <p><b>Niente stelle, niente recensioni anonime. Solo posti provati da chi conosci.</b></p>
+  </section>
   <button class="round" id="locate" aria-label="Mostra la mia posizione"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/></svg></button>
 </div>
 
@@ -308,6 +320,7 @@ function renderNear(){
 }
 
 function openCard(p){
+  clearTimeout(emptyCard.t); clearTimeout(emptyCard.t2);
   if (current === p) { closeCard(); return; }
   current = p; const b = B[p.blogger] || {};
   if (!wide()) { $("#sheet").classList.remove("open"); $("#sheetToggle").setAttribute("aria-expanded",false); $("#picker").classList.remove("open"); }
@@ -348,19 +361,24 @@ function openCard(p){
   $("#others")?.addEventListener("click", e => { const r=e.target.closest(".orow"); if(!r) return; selected=new Set([r.dataset.b]); cats.clear(); renderAll(); openCard(P[+r.dataset.p]); });
   map.easeTo({center:[p.lng,p.lat], offset: wide() ? [-160,-60] : [0,-150], duration:800});
 }
-function grow(h0, was){ const c=$("#card"); if (!wide() || !was) return; const h1=c.offsetHeight; if (Math.abs(h1-h0)<2) return;
+function grow(h0, was){ const c=$("#card"); clearTimeout(grow.t); c.style.transition="none"; c.style.height=""; c.style.overflow=""; if (!wide() || !was) { c.style.transition=""; return; } const h1=c.offsetHeight; if (Math.abs(h1-h0)<2) { c.style.transition=""; return; }
   c.style.transition="none"; c.style.height=h0+"px"; c.style.overflow="hidden"; c.offsetHeight;
   c.style.transition="height .6s cubic-bezier(.65,0,.35,1)"; c.style.height=h1+"px";
   clearTimeout(grow.t); grow.t=setTimeout(()=>{ c.style.height=""; c.style.overflow=""; c.style.transition=""; }, 650); }
-const EMPTY = `<div class="head"><h3>Nessuna location selezionata</h3></div>`;
-function emptyCard(){ const c=$("#card"), h0=c.offsetHeight, was=c.classList.contains("open"), head=c.querySelector(".head");
-  clearTimeout(emptyCard.t);
-  if (wide() && was && !c.classList.contains("empty") && head) {
-    // prima scende tutto il blocco (il bianco sparisce sotto), poi cambia il titolo
-    const hh=head.offsetHeight;
+const EMPTY = `<div class="head"><h3>Seleziona una location</h3></div>`;
+function emptyHeight(){ const c=$("#card"), k=c.cloneNode(false); k.removeAttribute("id"); k.className="card open empty"; k.innerHTML=EMPTY;
+  k.style.cssText="visibility:hidden;position:fixed;transition:none;animation:none;height:auto;width:"+c.offsetWidth+"px"; document.body.appendChild(k); const h=k.offsetHeight; k.remove(); return h; }
+function emptyCard(){ const c=$("#card"), h0=c.offsetHeight, was=c.classList.contains("open");
+  clearTimeout(emptyCard.t); clearTimeout(emptyCard.t2);
+  if (wide() && was && !c.classList.contains("empty")) {
+    // un solo movimento: l'altezza scende fino a quella finale mentre il contenuto sfuma e cambia
+    const hE=emptyHeight();
     c.style.transition="none"; c.style.height=h0+"px"; c.style.overflow="hidden"; c.offsetHeight;
-    c.style.transition="height .6s cubic-bezier(.65,0,.35,1)"; c.style.height=hh+"px";
-    emptyCard.t=setTimeout(()=>{ if (current) return; c.innerHTML=EMPTY; c.classList.add("open","empty"); c.style.transition=""; c.style.height=""; const h1=c.offsetHeight; c.style.height=""; grow(hh,true); }, 620);
+    c.style.transition="height .6s cubic-bezier(.65,0,.35,1)"; c.style.height=hE+"px";
+    [...c.children].forEach(el=>{ el.style.transition="opacity .25s ease"; el.style.opacity="0"; });
+    emptyCard.t=setTimeout(()=>{ if (current) return; c.innerHTML=EMPTY; c.classList.add("open","empty");
+      const hd=c.firstElementChild; hd.style.opacity="0"; hd.offsetHeight; hd.style.transition="opacity .35s ease"; hd.style.opacity="1"; }, 260);
+    emptyCard.t2=setTimeout(()=>{ if (current) return; c.style.height=""; c.style.overflow=""; c.style.transition=""; }, 640);
     return;
   }
   c.innerHTML=EMPTY; c.classList.add("open","empty"); grow(h0,was); }
@@ -420,6 +438,9 @@ addEventListener("resize", () => { if (!current) { if (wide()) emptyCard(); else
 renderAll();
 if (selected.size) { const v=visible(); if (v.length) { const bb=new maplibregl.LngLatBounds(); v.forEach(p=>bb.extend([p.lng,p.lat])); map.fitBounds(bb,{padding:pad(),maxZoom:15,duration:0}); } }
 }
+{ const intro = document.getElementById("intro");
+  try { if (!localStorage.getItem("cm-intro-chiusa")) intro.hidden = false; } catch(e) { intro.hidden = false; }
+  document.getElementById("introClose").addEventListener("click", () => { intro.hidden = true; try { localStorage.setItem("cm-intro-chiusa","1"); } catch(e){} }); }
 requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.remove("preload")));
 </script>
 </body>
