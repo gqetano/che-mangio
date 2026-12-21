@@ -10,6 +10,11 @@
 //                   del blogger. Toglilo quando hai controllato.
 //  adv: true     => il video era una collaborazione/ADV.
 //
+//  hours: orari DI QUELLA SEDE (non quelli di Google se mischia le sedi).
+//    7 voci da lunedì a domenica: "chiuso", "7:30-15" oppure
+//    "12-15, 19-23" (più fasce). Dopo mezzanotte: "19-1:30".
+//  hoursChecked: quando li hai controllati, es. "dic 2026".
+//
 //  Per aggiungere un locale senza scrivere coordinate a mano,
 //  apri admin.html: cerchi l'indirizzo, clicchi, copi la riga.
 // =============================================================
@@ -39,8 +44,10 @@ window.BLOGGERS = [
 
 window.PLACES = [
   // ---- Tomas: locali veri dai suoi reel ----
-  { blogger: "tomas", name: "Santi Sebastiano e Valentino", category: "colazione", address: "Via Tirso 107", lat: 41.91666, lng: 12.50086, video: "https://www.instagram.com/reel/DgzkhAlxIkB/", year: 2026, note: "Forno · sede storica" },
-  { blogger: "tomas", name: "Santi Sebastiano e Valentino", category: "colazione", address: "Via Numanzia 6", lat: 41.87415, lng: 12.51147, video: "https://www.instagram.com/reel/DgzkhAlxIkB/", year: 2026, note: "Forno · nuova sede Appio Latino" },
+  { blogger: "tomas", name: "Santi Sebastiano e Valentino", category: "colazione", address: "Via Tirso 107", lat: 41.91666, lng: 12.50086, video: "https://www.instagram.com/reel/DgzkhAlxIkB/", year: 2026, note: "Forno · sede storica",
+    hours: ["7:30-15", "7:30-23", "7:30-23", "7:30-23", "7:30-23", "7:30-23", "8-15"], hoursChecked: "dic 2026" },
+  { blogger: "tomas", name: "Santi Sebastiano e Valentino", category: "colazione", address: "Via Numanzia 6", lat: 41.87415, lng: 12.51147, video: "https://www.instagram.com/reel/DgzkhAlxIkB/", year: 2026, note: "Forno · nuova sede Appio Latino",
+    hours: ["chiuso", "7-15", "7-15", "7-15", "7-15", "7-15", "7-15"], hoursChecked: "dic 2026" },
   // ---- DEMO: locali di prova (demo: true), da togliere prima del lancio ----
   {"blogger": "demo-giulia", "name": "Forno La Piazzetta", "category": "pranzo", "address": "Largo di Prova 7", "lat": 41.87862, "lng": 12.49251, "video": "", "year": 2026, "demo": true},
   {"blogger": "demo-giulia", "name": "Bar Lupa", "category": "colazione", "address": "Via Immaginaria 55", "lat": 41.87796, "lng": 12.49458, "video": "", "year": 2026, "demo": true},
