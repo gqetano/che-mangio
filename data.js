@@ -38,6 +38,9 @@ window.BLOGGERS = [
 ];
 
 window.PLACES = [
+  // ---- Tomas: ultimi aggiunti ----
+  { blogger: "tomas", name: "Libera Pasticceria Caffetteria", category: "colazione", address: "Via Luigi Tosti 54", lat: 41.87296, lng: 12.51924, video: "https://www.instagram.com/reel/Dd_NtKDI6P2/", year: 2026, note: "Pasticceria a base vegetale · Appio Latino",
+    hours: ["chiuso", "chiuso", "chiuso", "9:30-19:30", "9:30-19:30", "9:30-19:30", "9:30-15"], hoursChecked: "dic 2026" },
   // ---- Tomas: locali veri dai suoi reel ----
   { blogger: "tomas", name: "Santi Sebastiano e Valentino", category: "colazione", address: "Via Tirso 107", lat: 41.91666, lng: 12.50086, video: "https://www.instagram.com/reel/DgzkhAlxIkB/", year: 2026, note: "Forno · sede storica" },
   { blogger: "tomas", name: "Santi Sebastiano e Valentino", category: "colazione", address: "Via Numanzia 6", lat: 41.87415, lng: 12.51147, video: "https://www.instagram.com/reel/DgzkhAlxIkB/", year: 2026, note: "Forno · nuova sede Appio Latino" },
