@@ -153,6 +153,13 @@ html.preload *{transition:none!important;animation:none!important}
 .tag{font-size:var(--t-micro);font-weight:700;padding:3px 8px;background:var(--grey)}
 .tag.adv{background:var(--c-logo)}
 .tag.sample{background:var(--c-drawer)}
+.hrs{margin:0 0 12px;font-size:var(--t-body)}
+.hrs .now{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;width:100%;text-align:left;padding:0;min-height:32px}
+.hrs .now b{font-weight:700}.hrs .now .st{padding:2px 7px;font-size:var(--t-small);font-weight:700;background:var(--c-on)}.hrs .now .st.off{background:var(--ink);color:#fff}
+.hrs .now .tg{margin-left:auto;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.week{list-style:none;margin:6px 0 0;padding:0;border-top:1px solid var(--grey)}.week[hidden]{display:none}
+.week li{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--grey)}.week li.today{font-weight:700}
+.week small{display:block;padding-top:6px;font-size:var(--t-micro);color:var(--muted)}
 .acts{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap)}
 .btn{height:48px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700;text-decoration:none;font-size:var(--t-h3);background:var(--grey)}
 .btn.dark{background:var(--ink);color:#fff}
@@ -328,6 +335,28 @@ function renderNear(){
   $("#nearList").innerHTML = list.map(({p,d}) => `<button class="item" data-p="${p.id}"><span class="num">${nums.get(p.id)}</span><span class="t"><b>${esc(p.name)}</b><small>${esc(CATS[p.category]?.l||p.category)} · ${esc(p.address)}${selected.size>1?" · "+esc(B[p.blogger]?.name):""}</small></span></button>`).join("");
 }
 
+// ---- orari: p.hours = 7 voci lun..dom ("chiuso" | "7:30-15" | "12-15, 19-23") ----
+const GIORNI=["lunedì","martedì","mercoledì","giovedì","venerdì","sabato","domenica"];
+const toMin=t=>{const [h,m]=t.trim().split(/[:.]/);return (+h)*60+(+m||0);};
+const hhmm=m=>{m=((m%1440)+1440)%1440;return Math.floor(m/60)+":"+String(m%60).padStart(2,"0");};
+const fasce=v=>!v||/chius/i.test(v)?[]:v.split(",").map(r=>{const [a,b]=r.split("-").map(toMin);return [a,b<=a?b+1440:b];});
+function stato(hours, now=new Date()){
+  const di=(now.getDay()+6)%7, t=now.getHours()*60+now.getMinutes();
+  const ieri=fasce(hours[(di+6)%7]).find(([a,b])=>b>1440&&t<b-1440);
+  if (ieri) return {open:true, txt:`chiude alle ${hhmm(ieri[1])}`};
+  const oggi=fasce(hours[di]), in_=oggi.find(([a,b])=>t>=a&&t<b);
+  if (in_) return {open:true, txt:`chiude alle ${hhmm(in_[1])}`};
+  const dopo=oggi.find(([a])=>a>t);
+  if (dopo) return {open:false, txt:`apre alle ${hhmm(dopo[0])}`};
+  for (let k=1;k<=7;k++){ const f=fasce(hours[(di+k)%7]); if (f.length) return {open:false, txt:`riapre ${k===1?"domani":GIORNI[(di+k)%7]} alle ${hhmm(f[0][0])}`}; }
+  return {open:false, txt:""};
+}
+function orariHtml(p){
+  if (!Array.isArray(p.hours)||p.hours.length!==7) return "";
+  const s=stato(p.hours), di=(new Date().getDay()+6)%7, oggiChiuso=!fasce(p.hours[di]).length;
+  return `<div class="hrs"><button class="now" id="hrsBtn" aria-expanded="false" aria-controls="week"><span class="st${s.open?"":" off"}">${s.open?"Aperto":oggiChiuso?"Chiuso oggi":"Chiuso"}</span><span>${esc(s.txt)}</span><span class="tg">Orari</span></button>
+    <ul class="week" id="week" hidden>${p.hours.map((h,i)=>`<li class="${i===di?"today":""}"><span>${GIORNI[i][0].toUpperCase()+GIORNI[i].slice(1)}</span><span>${esc(fasce(h).length?h.split(",").map(r=>r.trim().split("-").map(x=>hhmm(toMin(x))).join("–")).join(", "):"Chiuso")}</span></li>`).join("")}<small>Orari di questa sede${p.hoursChecked?`, controllati ${esc(p.hoursChecked)}`:""}. Possono cambiare nei festivi.</small></ul></div>`;
+}
 function openCard(p){
   clearTimeout(emptyCard.t); clearTimeout(emptyCard.t2);
   if (current === p) { closeCard(); return; }
@@ -358,6 +387,7 @@ function openCard(p){
     <div class="info">
       <div class="who">${avatar(b)}<span>Provato da <b>${esc(b.name)}</b>${others.length?` <button class="more" id="moreBtn" aria-expanded="false" aria-controls="others">e ${others.length===1?"un altro":`altri ${others.length}`}</button>`:""}</span></div>
       ${others.length?`<div class="others" id="others" hidden>${others.map(o=>`<button class="orow" data-b="${esc(o.blogger)}" data-p="${o.id}">${avatar(B[o.blogger])}<span><b>${esc(B[o.blogger].name)}</b><small>${esc(B[o.blogger].handle)}</small></span><span class="go-arrow" aria-hidden="true">→</span></button>`).join("")}</div>`:""}
+      ${orariHtml(p)}
       <div class="tags">${p.adv?'<span class="tag adv">Collaborazione / ADV</span>':""}${p.sample?'<span class="tag sample">Dato d\'esempio, da verificare</span>':""}${p.note?`<span class="tag">${esc(p.note)}</span>`:""}</div>
       <div class="acts">
         <a class="btn dark" href="${esc(video)}" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>${p.video?"Guarda il video":"Profilo del blogger"}</a>
@@ -369,6 +399,7 @@ function openCard(p){
     if (fromEmpty && hd) { hd.style.transition="none"; hd.style.backgroundColor="color-mix(in srgb,var(--paper) 72%,transparent)"; hd.style.color="var(--c-card)"; hd.offsetHeight; hd.style.transition=""; hd.style.backgroundColor=""; hd.style.color=""; } }
   grow(_h0,_was);
   $("#closeCard").addEventListener("click", closeCard);
+  $("#hrsBtn")?.addEventListener("click", () => { const l=$("#week"), o=l.hidden; l.hidden=!o; $("#hrsBtn").setAttribute("aria-expanded",o); });
   $("#moreBtn")?.addEventListener("click", () => { const l=$("#others"), o=l.hidden; l.hidden=!o; $("#moreBtn").setAttribute("aria-expanded",o); });
   $("#others")?.addEventListener("click", e => { const r=e.target.closest(".orow"); if(!r) return; selected=new Set([r.dataset.b]); cats.clear(); renderAll(); openCard(P[+r.dataset.p]); });
   map.easeTo({center:[p.lng,p.lat], offset: wide() ? [-160,-60] : [0,-150], duration:800});
